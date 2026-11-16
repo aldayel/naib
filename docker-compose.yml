@@ -1,0 +1,35 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: naib
+      POSTGRES_PASSWORD: naib
+      POSTGRES_DB: naib
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - naib_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U naib -d naib"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DB_URL: postgresql+psycopg://naib:naib@db:5432/naib
+      # The API image has no torch, so it serves lexical retrieval. Run `naib serve` on the
+      # host (with the embeddings extra and a GPU) for hybrid retrieval.
+      EMBED_DEVICE: none
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  naib_pgdata:

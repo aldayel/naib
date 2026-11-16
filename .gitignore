@@ -1,0 +1,34 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+.env
+.env.*
+!.env.example
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Read-only source corpora: never commit judgments or manifests.
+knowledge-base/judgments_pilot/
+knowledge-base/manifests/
+*.pdf
+
+# Evaluation results ARE committed: the report must be reproducible from them.
+# Scratch runs go to evals/results/tmp/.
+evals/results/tmp/
+
+logs/
+data/raw/
+ui/node_modules/
+ui/dist/
+ui/test-results/
+ui/playwright-report/
+docs/security/*.json
+.dockerignore.local
