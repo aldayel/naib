@@ -40,39 +40,40 @@ corpus), model `gemini-3.5-flash` at temperature 0, one repetition, 12 tool call
 200,000 tokens per task. `naib eval run`, `naib eval report`; full tables in
 `docs/eval-report.md`, raw runs in `evals/results/2026-11-16-v2/`.
 
-**The grid is one run short.** The agent run for GS-044 (an intake brief with no answer in
-the corpus) was refused three times by the provider's rate limit, so the agent figures cover
-43 items and the baseline figures 44. Paired comparisons use the 43 items both have. Run
-`naib eval run --out evals/results/2026-11-16-v2` again to fill the gap; finished runs are
-skipped.
+The grid is complete: 88 runs. The last agent run (GS-044) was refused three times by the
+provider's rate limit and completed on a later retry, after the audit changes of the same
+day (per-call token logging, identifier stripping of the input); those do not change what
+the agent does.
 
 ### Answer so far
 
 | Measure | Agent | Baseline |
 |---|---|---|
-| Correct behaviour, proxy (cites the expected source, or abstains when there is none) | 83.7% | 77.3% |
+| Correct behaviour, proxy (cites the expected source, or abstains when there is none) | 81.8% | 77.3% |
 | Expected source cited (37 answerable items) | 83.8% | 75.7% |
-| Correct abstention (items with no answer in the corpus) | 5 of 6 | 6 of 7 |
+| Correct abstention (items with no answer in the corpus) | 5 of 7 | 6 of 7 |
 | Expected deadline given (5 items) | 3 of 5 | 0 of 5 |
 | Expected similar judgment cited (8 items) | 4 of 8 | 2 of 8 |
 | Expected source found anywhere in the run | 97.3% | 81.1% |
 | Citation precision before the gate | 99.2% | 99.5% |
-| Unsupported claims before the gate | 3.5% | 0.4% |
-| Tool calls per task | 9.8 | 2.0 |
-| Tokens per task (input + output) | about 138,000 | about 14,500 |
+| Unsupported claims before the gate | 3.4% | 0.4% |
+| Tool calls per task | 9.9 | 2.0 |
+| Tokens per task (input + output) | about 139,000 | about 14,500 |
 | Latency, median | 111 s | 15 s |
-| Runs ended by a budget | 28 of 43 | 2 of 44 |
+| Runs ended by a budget | 29 of 44 | 2 of 44 |
 
 What this supports, and what it does not:
 
-1. **Correctness: no reliable difference yet.** On the 43 paired items the agent is 7.0
-   points ahead on the proxy, but the 95% interval of that difference is −9 to +23 points. With 44 items and one
+1. **Correctness: no reliable difference yet.** The agent is 4.5 points ahead on the proxy,
+   but the 95% interval of the paired difference is −11 to +21 points. The agent is better
+   at finding the source for answerable items and slightly worse at abstaining when there
+   is none (it answered 2 of 7 such items; the baseline 1 of 7). With 44 items and one
    repetition, this run cannot separate the two.
 2. **The agent finds more.** The expected source appeared somewhere in 97% of agent runs
    against 81% for the baseline, and the agent is the only one that produces deadlines: the
    baseline has no way to call `compute_deadline`.
 3. **Both models quote faithfully; the gate still matters.** About 99% of citations passed
-   the string check before the gate. The agent made more unsupported claims (3.5%); nine
+   the string check before the gate. The agent made more unsupported claims (3.4%); nine
    were dropped after the repair round. Nothing unverified reaches the lawyer in either mode.
 4. **The agent costs about ten times more**: five times the tool calls, about ten times the
    tokens, seven times the median latency. Latency includes a 7-second pause between

@@ -85,5 +85,6 @@
  "GS-042-Y": "agent",
  "GS-043-X": "agent",
  "GS-043-Y": "baseline",
- "GS-044-X": "baseline"
+ "GS-044-X": "baseline",
+ "GS-044-Y": "agent"
 }

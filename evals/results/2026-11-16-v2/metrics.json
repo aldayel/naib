@@ -69,11 +69,11 @@
  },
  "summary": {
   "agent": {
-   "runs": 43,
-   "items": 43,
+   "runs": 44,
+   "items": 44,
    "repetitions": 1,
    "failed_runs": 0,
-   "budget_exhausted_runs": 28,
+   "budget_exhausted_runs": 29,
    "retrieval": {
     "hit_at_10": {
      "mean": 0.8918918918918919,
@@ -108,17 +108,17 @@
      "items": 37
     }
    },
-   "citation_precision_before_gate": 0.991701244813278,
-   "unsupported_claim_rate_before_gate": 0.03529411764705882,
+   "citation_precision_before_gate": 0.9919678714859438,
+   "unsupported_claim_rate_before_gate": 0.03409090909090909,
    "claims_dropped_after_repair": 9,
-   "citations_shown": 239,
+   "citations_shown": 247,
    "correct_behaviour": {
-    "mean": 0.8372093023255814,
+    "mean": 0.8181818181818182,
     "ci95": [
-     0.7209302325581395,
-     0.9302325581395349
+     0.7045454545454546,
+     0.9318181818181818
     ],
-    "items": 43
+    "items": 44
    },
    "expected_source_cited": {
     "mean": 0.8378378378378378,
@@ -129,12 +129,12 @@
     "items": 37
    },
    "abstention_correct": {
-    "mean": 0.8333333333333334,
+    "mean": 0.7142857142857143,
     "ci95": [
-     0.5,
+     0.42857142857142855,
      1.0
     ],
-    "items": 6
+    "items": 7
    },
    "wrongly_abstained": {
     "mean": 0.13513513513513514,
@@ -160,21 +160,21 @@
     ],
     "items": 8
    },
-   "clarification_rate": 0.046511627906976744,
+   "clarification_rate": 0.045454545454545456,
    "reliability": {
-    "pass_all_runs": 0.8372093023255814,
-    "pass_any_run": 0.8372093023255814,
-    "mean_pass_rate": 0.8372093023255814,
-    "variance_across_items": 0.13628988642509465,
+    "pass_all_runs": 0.8181818181818182,
+    "pass_any_run": 0.8181818181818182,
+    "mean_pass_rate": 0.8181818181818182,
+    "variance_across_items": 0.1487603305785124,
     "unstable_items": []
    },
    "cost": {
-    "tool_calls_mean": 9.813953488372093,
-    "llm_calls_mean": 11.627906976744185,
-    "tokens_in_mean": 128472.67441860466,
-    "tokens_out_mean": 9979.418604651162,
+    "tool_calls_mean": 9.863636363636363,
+    "llm_calls_mean": 11.681818181818182,
+    "tokens_in_mean": 129307.04545454546,
+    "tokens_out_mean": 9905.65909090909,
     "latency_ms_p50": 110905.0,
-    "latency_ms_p95": 263797.0,
+    "latency_ms_p95": 296500.0,
     "estimated_cost_per_task": null
    }
   },
@@ -291,11 +291,11 @@
  },
  "paired": {
   "correct_behaviour": {
-   "items": 43,
-   "mean_difference": 0.06976744186046512,
+   "items": 44,
+   "mean_difference": 0.045454545454545456,
    "ci95": [
-    -0.09302325581395349,
-    0.23255813953488372
+    -0.11363636363636363,
+    0.20454545454545456
    ],
    "agent_better": [
     "GS-006",
@@ -312,7 +312,8 @@
     "GS-016",
     "GS-022",
     "GS-024",
-    "GS-035"
+    "GS-035",
+    "GS-044"
    ]
   },
   "expected_source_cited": {
@@ -396,11 +397,11 @@
    ]
   },
   "tool_calls": {
-   "items": 43,
-   "mean_difference": 7.813953488372093,
+   "items": 44,
+   "mean_difference": 7.863636363636363,
    "ci95": [
-    6.930232558139535,
-    8.604651162790697
+    7.0,
+    8.659090909090908
    ],
    "agent_better": [
     "GS-001",
@@ -445,16 +446,17 @@
     "GS-040",
     "GS-041",
     "GS-042",
-    "GS-043"
+    "GS-043",
+    "GS-044"
    ],
    "baseline_better": []
   },
   "latency_ms": {
-   "items": 43,
-   "mean_difference": 102264.6046511628,
+   "items": 44,
+   "mean_difference": 106439.34090909091,
    "ci95": [
-    82998.86046511628,
-    125530.67441860466
+    85804.18181818182,
+    130526.95454545454
    ],
    "agent_better": [
     "GS-001",
@@ -499,7 +501,8 @@
     "GS-040",
     "GS-041",
     "GS-042",
-    "GS-043"
+    "GS-043",
+    "GS-044"
    ],
    "baseline_better": []
   }
@@ -3301,6 +3304,35 @@
    "hit_anywhere": 1.0,
    "mrr": 0.16666666666666666,
    "ndcg_at_10": 0.39564672360221187
+  },
+  {
+   "item_id": "GS-044",
+   "mode": "agent",
+   "rep": 1,
+   "use_case": "UC-2",
+   "difficulty": "not_in_corpus",
+   "answerable": false,
+   "status": "completed",
+   "label": "budget_exhausted",
+   "answered": true,
+   "correct_behaviour": false,
+   "expected_source_cited": null,
+   "abstained_correctly": false,
+   "wrongly_abstained": null,
+   "expected_deadline_given": null,
+   "expected_judgment_cited": null,
+   "asked_lawyer": false,
+   "citations_before_gate": 8,
+   "citations_valid_before_gate": 8,
+   "claims_before_gate": 9,
+   "claims_failed_before_gate": 0,
+   "claims_dropped_final": 0,
+   "citations_shown": 8,
+   "tool_calls": 12,
+   "llm_calls": 14,
+   "tokens_in": 165185,
+   "tokens_out": 6734,
+   "latency_ms": 296500
   },
   {
    "item_id": "GS-044",

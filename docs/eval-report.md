@@ -14,10 +14,8 @@ All figures below are also in `evals/results/2026-11-16-v2/metrics.json`.
 | Budgets | 12 tool calls, 200000 tokens |
 | Golden set | `evals/goldenset/commercial.yaml` sha256 `e000e890e71c` |
 | Planned grid | 44 items x 2 modes x 1 repetition(s) |
-| Runs stored | agent: 43, baseline: 44 |
+| Runs stored | agent: 44, baseline: 44 |
 | Git commit | nogit |
-
-> **Incomplete grid.** Fewer runs are stored than planned; the numbers cover only the stored runs.
 
 ## 2. Headline comparison
 
@@ -25,13 +23,13 @@ Rates are means over items (each item averaged over its repetitions) with a 95% 
 
 | Metric | agent | baseline |
 |---|---|---|
-| Correct behaviour, proxy (cites the expected source, or abstains when unanswerable) | 83.7% [72.1%, 93.0%] (n=43) | 77.3% [65.9%, 88.6%] (n=44) |
+| Correct behaviour, proxy (cites the expected source, or abstains when unanswerable) | 81.8% [70.5%, 93.2%] (n=44) | 77.3% [65.9%, 88.6%] (n=44) |
 | Expected source cited (answerable items) | 83.8% [73.0%, 94.6%] (n=37) | 75.7% [62.2%, 89.2%] (n=37) |
-| Abstention correct (not-in-corpus items) | 83.3% [50.0%, 100.0%] (n=6) | 85.7% [57.1%, 100.0%] (n=7) |
+| Abstention correct (not-in-corpus items) | 71.4% [42.9%, 100.0%] (n=7) | 85.7% [57.1%, 100.0%] (n=7) |
 | Wrongly abstained (answerable items) | 13.5% [2.7%, 24.3%] (n=37) | 13.5% [2.7%, 24.3%] (n=37) |
 | Expected deadline given (items with a deadline) | 60.0% [20.0%, 100.0%] (n=5) | 0.0% [0.0%, 0.0%] (n=5) |
 | Expected similar judgment cited | 50.0% [12.5%, 87.5%] (n=8) | 25.0% [0.0%, 62.5%] (n=8) |
-| Clarification rate (ask_lawyer used) | 4.7% | 0.0% |
+| Clarification rate (ask_lawyer used) | 4.5% | 0.0% |
 
 The proxy is computed by code from the golden set. It is not task success; task success is the human rubric in section 7.
 
@@ -49,9 +47,9 @@ The proxy is computed by code from the golden set. It is not task success; task 
 | Metric | agent | baseline |
 |---|---|---|
 | Citation precision BEFORE the gate (measures the model) | 99.2% | 99.5% |
-| Unsupported-claim rate before the gate | 3.5% | 0.4% |
+| Unsupported-claim rate before the gate | 3.4% | 0.4% |
 | Claims dropped after the repair round | 9 | 0 |
-| Citations shown to the lawyer (all gate-verified) | 239 | 208 |
+| Citations shown to the lawyer (all gate-verified) | 247 | 208 |
 | Citation precision AFTER the gate | 100% by construction | 100% by construction |
 
 After the gate, precision is 100% by construction: `VerifiedAnswer.claims` only ever holds citations that
@@ -63,23 +61,23 @@ claim, not this table.
 | Metric | agent | baseline |
 |---|---|---|
 | Repetitions per item | 1 | 1 |
-| Items passing in ALL repetitions | 83.7% | 77.3% |
-| Items passing in at least one repetition | 83.7% | 77.3% |
-| Mean pass rate | 83.7% | 77.3% |
-| Variance of pass rate across items | 0.136 | 0.176 |
+| Items passing in ALL repetitions | 81.8% | 77.3% |
+| Items passing in at least one repetition | 81.8% | 77.3% |
+| Mean pass rate | 81.8% | 77.3% |
+| Variance of pass rate across items | 0.149 | 0.176 |
 | Unstable items (pass in some repetitions only) | none | none |
-| Runs ended by a budget | 28 | 2 |
+| Runs ended by a budget | 29 | 2 |
 
 ## 6. Cost
 
 | Metric (per task) | agent | baseline |
 |---|---|---|
-| Tool calls, mean | 9.8 | 2.0 |
-| LLM calls, mean | 11.6 | 1.3 |
-| Input tokens, mean | 128473 | 8763 |
-| Output tokens, mean | 9979 | 5790 |
+| Tool calls, mean | 9.9 | 2.0 |
+| LLM calls, mean | 11.7 | 1.3 |
+| Input tokens, mean | 129307 | 8763 |
+| Output tokens, mean | 9906 | 5790 |
 | Latency p50 (s) | 110.9 | 14.6 |
-| Latency p95 (s) | 263.8 | 56.2 |
+| Latency p95 (s) | 296.5 | 56.2 |
 | Estimated cost | not priced (see evals/pricing.yaml) | not priced (see evals/pricing.yaml) |
 
 Latency includes the pause the provider adapter inserts between requests to respect rate limits.
@@ -95,20 +93,20 @@ grading; this section then shows the mean score per mode and Cohen's kappa. No m
 
 | Metric | Mean difference [95% CI] | Agent better on | Baseline better on |
 |---|---|---|---|
-| correct_behaviour | 0.070 [-0.093, 0.233] | GS-006, GS-020, GS-028, GS-031, GS-032, GS-037, GS-039, GS-041 | GS-009, GS-016, GS-022, GS-024, GS-035 |
+| correct_behaviour | 0.045 [-0.114, 0.205] | GS-006, GS-020, GS-028, GS-031, GS-032, GS-037, GS-039, GS-041 | GS-009, GS-016, GS-022, GS-024, GS-035, GS-044 |
 | expected_source_cited | 0.081 [-0.081, 0.243] | GS-006, GS-020, GS-028, GS-031, GS-037, GS-039, GS-041 | GS-009, GS-022, GS-024, GS-035 |
 | hit_at_10 | 0.081 [-0.054, 0.216] | GS-028, GS-031, GS-037, GS-039, GS-040, GS-041 | GS-008, GS-009, GS-043 |
 | mrr | -0.019 [-0.178, 0.140] | GS-001, GS-006, GS-012, GS-019, GS-020, GS-026, GS-028, GS-030, GS-031, GS-037, GS-039, GS-040, GS-041, GS-042 | GS-005, GS-007, GS-008, GS-009, GS-010, GS-013, GS-015, GS-027, GS-035, GS-043 |
-| tool_calls | 7.814 [6.930, 8.605] | GS-001, GS-002, GS-003, GS-004, GS-005, GS-006, GS-007, GS-008, GS-009, GS-010, GS-011, GS-012, GS-013, GS-014, GS-015, GS-016, GS-017, GS-018, GS-019, GS-020, GS-021, GS-022, GS-023, GS-024, GS-025, GS-026, GS-027, GS-028, GS-029, GS-030, GS-031, GS-032, GS-033, GS-034, GS-035, GS-036, GS-037, GS-038, GS-039, GS-040, GS-041, GS-042, GS-043 | none |
-| latency_ms | 102264.605 [82998.860, 125530.674] | GS-001, GS-002, GS-003, GS-004, GS-005, GS-006, GS-007, GS-008, GS-009, GS-010, GS-011, GS-012, GS-013, GS-014, GS-015, GS-016, GS-017, GS-018, GS-019, GS-020, GS-021, GS-022, GS-023, GS-024, GS-025, GS-026, GS-027, GS-028, GS-029, GS-030, GS-031, GS-032, GS-033, GS-034, GS-035, GS-036, GS-037, GS-038, GS-039, GS-040, GS-041, GS-042, GS-043 | none |
+| tool_calls | 7.864 [7.000, 8.659] | GS-001, GS-002, GS-003, GS-004, GS-005, GS-006, GS-007, GS-008, GS-009, GS-010, GS-011, GS-012, GS-013, GS-014, GS-015, GS-016, GS-017, GS-018, GS-019, GS-020, GS-021, GS-022, GS-023, GS-024, GS-025, GS-026, GS-027, GS-028, GS-029, GS-030, GS-031, GS-032, GS-033, GS-034, GS-035, GS-036, GS-037, GS-038, GS-039, GS-040, GS-041, GS-042, GS-043, GS-044 | none |
+| latency_ms | 106439.341 [85804.182, 130526.955] | GS-001, GS-002, GS-003, GS-004, GS-005, GS-006, GS-007, GS-008, GS-009, GS-010, GS-011, GS-012, GS-013, GS-014, GS-015, GS-016, GS-017, GS-018, GS-019, GS-020, GS-021, GS-022, GS-023, GS-024, GS-025, GS-026, GS-027, GS-028, GS-029, GS-030, GS-031, GS-032, GS-033, GS-034, GS-035, GS-036, GS-037, GS-038, GS-039, GS-040, GS-041, GS-042, GS-043, GS-044 | none |
 
 ### Where the agent loses
 
-On the proxy, the baseline did better on 5 item(s): GS-009, GS-016, GS-022, GS-024, GS-035.
+On the proxy, the baseline did better on 6 item(s): GS-009, GS-016, GS-022, GS-024, GS-035, GS-044.
 
 The interval of the difference includes zero: this run does not show a reliable difference in correctness between the two.
 
-The agent used 7.8 more tool calls and 102.3 more seconds per task on average.
+The agent used 7.9 more tool calls and 106.4 more seconds per task on average.
 
 ## 9. Per-item results (repetition means)
 
@@ -157,7 +155,7 @@ The agent used 7.8 more tool calls and 102.3 more seconds per task on average.
 | GS-041 | UC-2 / easy | 1/1 | 12.0 | 0/1 | 2.0 |
 | GS-042 | UC-2 / easy | 1/1 | 12.0 | 1/1 | 2.0 |
 | GS-043 | UC-2 / easy | 1/1 | 11.0 | 1/1 | 2.0 |
-| GS-044 | UC-2 / not_in_corpus | - | - | 1/1 | 2.0 |
+| GS-044 | UC-2 / not_in_corpus | 0/1 | 12.0 | 1/1 | 2.0 |
 
 ## 10. Annotated traces
 

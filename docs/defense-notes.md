@@ -13,7 +13,7 @@ script. Paths are relative to `src/naib/` unless they start with another top-lev
 Two answers apply to every module and should be given plainly when asked:
 
 - **"What are your results?"** One run of 44 items with `gemini-3.5-flash`: on the code-computed
-  proxy the agent scores 84% and the baseline 77%, a difference this run cannot call reliable;
+  proxy the agent scores 82% and the baseline 77%, a difference this run cannot call reliable;
   the agent finds the expected source more often and is the only one that gives deadlines, at
   about ten times the tokens. Human grading is pending, so say "proxy", never "accuracy".
   Details in `docs/eval-report.md` and `docs/final-report.md`. Ingestion numbers are
