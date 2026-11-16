@@ -1,0 +1,737 @@
+# Golden set v1
+#
+# 44 items. UC-1 is a legal-research question, UC-2 is a case-intake brief. The
+# set deliberately includes easy lookups, contested periods (similar periods or
+# terms in different laws, so the right LAW matters), paraphrases (lay or
+# colloquial wording that shares few words with the article) and questions whose
+# answer is not in the corpus.
+#
+# v1 (2026-11-16) keeps GS-001..GS-020 from v0 and adds GS-021..GS-044. Changes
+# to v0 items: the judgment phrases of GS-019 and GS-020 now come from the
+# database text instead of the PDF extraction, and the notes of GS-016 and GS-017
+# no longer claim that a keyword has zero hits (other laws mention it in passing).
+#
+# Source facts (2026-11-16):
+#   - manifests/stats.json: laws_selected 49, law_chunks 5067,
+#     pilot_size 5000, pilot_seed 485,
+#     pilot_cases_available_1443_1444 20732.
+#   - laws/commercial_laws_additions.jsonl: 127 chunks, two laws added from
+#     laws.boe.gov.sa: نظام المحاكم التجارية (96 articles) and
+#     نظام ضمان الحقوق بالأموال المنقولة (29 articles).
+#   - The executive regulation of the Commercial Courts Law is NOT in the corpus.
+#     Pilot judgments quote it often (e.g. its articles 31 and 36); see the notes.
+#
+# Optional UC-2 fields:
+#   expected_judgments: similar judgments a good brief could cite, as
+#     "<number>/<year_ah>". Each one was read in the database text and must exist
+#     in the judgments table.
+#   expected_deadline: the arguments of compute_deadline and the two due dates it
+#     returns. The question states the event date. The validator recomputes it.
+#
+# Defect recorded during P2: the store's article_number field truncates compound
+# ordinals at the first word. Examples verified in the store:
+#   المادة التاسعة والتسعون                 -> article_number = التاسعة
+#   المادة الحادية والثلاثون بعد الخمسمائة  -> article_number = الحادية
+#   المادة الثالثة عشرة                     -> article_number = الثالثة
+# This set records the true ordinal from the article heading instead. The
+# validator checks that heading inside the chunk text, never the truncated field.
+# Fixing the chunker is a P3/P5 task; it is not a corpus fact for M1.
+#
+# Every distinctive_phrase is copied from the source and checked by
+# scripts/validate_goldenset.py after naib.text.normalize.normalize. Law phrases
+# come from the law JSONL chunk of that exact law and article. Judgment phrases
+# come from the pseudonymized database text (judgment_texts) of that case; they
+# state a legal point or the ruling and contain no party name or placeholder.
+#
+# All items need review by a law student or practitioner; docs/goldenset-review.md
+# lists them and the specific doubts. Confidence is "high" when the article
+# answers the question on its face and "medium" whenever the legal reading needs
+# a practitioner.
+
+version: 1
+generated: "2026-11-16"
+corpus:
+  laws_selected: 49
+  law_chunks: 5067
+  added_laws: 2
+  added_law_chunks: 127
+  pilot_size: 5000
+  pilot_seed: 485
+  source: "knowledge-base/manifests/stats.json, knowledge-base/laws/commercial_laws_additions.jsonl"
+review:
+  status: "pending law-student/practitioner review"
+  note: "See docs/goldenset-review.md. Medium confidence means the legal reading needs a practitioner."
+
+items:
+  - id: GS-001
+    use_case: UC-1
+    question_ar: "ما تعريف الشركة وفقاً لنظام الشركات السعودي؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام الشركات"
+        article_number: "الثانية"
+        distinctive_phrase: "الشركة كيان قانوني يؤسس وفقاً لأحكام النظام"
+    answerable: true
+    difficulty: easy
+    confidence: high
+    author: "Abdullah"
+    notes: "Direct definition. The article also allows a company formed by one person and non-profit companies under Part Seven."
+
+  - id: GS-002
+    use_case: UC-1
+    question_ar: "ما البيانات التي يجب أن يشتمل عليها الشيك؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام الأوراق التجارية"
+        article_number: "الحادية والتسعون"
+        distinctive_phrase: "يشتمل الشيك على البيانات الآتية"
+    answerable: true
+    difficulty: easy
+    confidence: high
+    author: "Abdullah"
+    notes: "Article 91 lists six particulars (a–f). Store field is 'الحادية' (truncated from 'الحادية والتسعون')."
+
+  - id: GS-003
+    use_case: UC-1
+    question_ar: "ما السندات التي يجوز التنفيذ الجبري بموجبها؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام التنفيذ"
+        article_number: "التاسعة"
+        distinctive_phrase: "لا يجوز التنفيذ الجبري إلا بسندٍ تنفيذيٍّ لحقٍّ محدد المقدار حالِّ الأداء"
+    answerable: true
+    difficulty: easy
+    confidence: high
+    author: "Abdullah"
+    notes: "Article 9 lists eight categories of enforcement instruments, including commercial papers and arbitral awards endorsed with an enforcement order."
+
+  - id: GS-004
+    use_case: UC-1
+    question_ar: "ما الاتفاقيات التي لا تعد اتفاقية امتياز تجاري؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام الامتياز التجاري"
+        article_number: "الرابعة"
+        distinctive_phrase: "لأغراض تطبيق النظام، لا تعد اتفاقية امتياز أي من الاتفاقيات أو الترتيبات الآتية"
+    answerable: true
+    difficulty: easy
+    confidence: high
+    author: "Abdullah"
+    notes: "Exclusion list. Item 2 expressly excludes contracts governed by the Commercial Agencies Law, which matters for classification."
+
+  - id: GS-005
+    use_case: UC-1
+    question_ar: "هل يجوز لغير السعودي أن يكون وكيلاً تجارياً في المملكة؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام الوكالات التجارية"
+        article_number: "الأولى"
+        distinctive_phrase: "لا يجوز لغير السعوديين سواء بصفة أشخاص طبيعيين أو معنويين أن يكونوا وكلاء تجاريين في المملكة العربية السعودية"
+    answerable: true
+    difficulty: easy
+    confidence: high
+    author: "Abdullah"
+    notes: "Article 1 also requires full Saudi capital and Saudi board members/signatories for Saudi companies acting as commercial agents."
+
+  - id: GS-006
+    use_case: UC-2
+    question_ar: "شركة تجارية توقفت عن سداد ديونها وتريد معرفة الإجراء النظامي لافتتاح إجراء الإفلاس؛ ما الخطوة الأولى؟"
+    expected_sources:
+      - type: law
+        law_name: "اللائحة التنفيذية لنظام الإفلاس"
+        article_number: "الرابعة"
+        distinctive_phrase: "يُقدم طلب افتتاح إجراء الإفلاس إلى المحكمة مرافقاً له المعلومات والوثائق المحددة لذلك"
+    answerable: true
+    difficulty: easy
+    confidence: high
+    author: "Abdullah"
+    notes: "Intake brief item. The application goes to the court with the specified information and documents. A full brief must also cite the Bankruptcy Law itself, which is in the store."
+
+  - id: GS-007
+    use_case: UC-2
+    question_ar: "شركة مساهمة لم تودع قوائمها المالية؛ ما المدة النظامية لإيداعها بعد انتهاء السنة المالية؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام الشركات"
+        article_number: "السابعة عشرة"
+        distinctive_phrase: "وإيداع هذه القوائم وفقاً لما تحدده اللوائح خلال (ستة) أشهر من تاريخ انتهاء السنة المالية"
+    answerable: true
+    difficulty: easy
+    confidence: high
+    author: "Abdullah"
+    notes: "Six months from the end of the financial year. Store field is 'السابعة' (truncated from 'السابعة عشرة')."
+
+  - id: GS-008
+    use_case: UC-1
+    question_ar: "ما مدة الاعتراض على الحكم الغيابي أمام المحكمة التجارية؟"
+    expected_sources:
+      - type: law
+        law_name: "النظام التجاري ( نظام المحكمة التجارية)"
+        article_number: "الحادية والثلاثون بعد الخمسمائة"
+        distinctive_phrase: "إن مدة الاعتراض على الحكم الغيابي خمسة عشر يوما ابتداء من تاريخ تبليغ الإعلام إلى المحكوم عليه"
+    answerable: true
+    difficulty: contested
+    confidence: medium
+    author: "Abdullah"
+    notes: "Contested: the Commercial Code gives 15 days, while the Procedure Law (article 187) gives 30 days for appeal. The article also sits in a part repealed by Royal Decree m/1 dated 22/1/1435 AH; a correct answer must surface that repeal and must not present the 15-day rule as current. Store field is 'الحادية' (truncated)."
+
+  - id: GS-009
+    use_case: UC-1
+    question_ar: "متى تسقط الدعوى المتعلقة بالسفاتج والكمبيالات؟"
+    expected_sources:
+      - type: law
+        law_name: "النظام التجاري ( نظام المحكمة التجارية)"
+        article_number: "الثالثة بعد المائة"
+        distinctive_phrase: "كل دعوى تتعلق بالسفاتج بأنواعها لا تسمع بعد مضي الخمس سنوات"
+    answerable: true
+    difficulty: contested
+    confidence: medium
+    author: "Abdullah"
+    notes: "Contested: five years for drafts under the Commercial Code versus the ten-year general prescription bar in Civil Transactions article 295. Store field is 'الثالثة' (truncated)."
+
+  - id: GS-010
+    use_case: UC-2
+    question_ar: "دائن لم تدرج مطالبته في مقترح التسوية الوقائية؛ ما المدة التي يطلب فيها إدراجها؟"
+    expected_sources:
+      - type: law
+        law_name: "اللائحة التنفيذية لنظام الإفلاس"
+        article_number: "الثالثة والثلاثون"
+        distinctive_phrase: "التقدم إلى المحكمة بطلب إدراجها خلال (أربعة عشر) يوماً من تاريخ إعلان المدين افتتاح الإجراء"
+    answerable: true
+    difficulty: contested
+    confidence: medium
+    author: "Abdullah"
+    notes: "Fourteen days from the debtor's announcement of the opening. Contested against the 30-day appeal period and the 15-day objection period used elsewhere. Store field is 'الثالثة' (truncated)."
+
+  - id: GS-011
+    use_case: UC-2
+    question_ar: "شريك يعترض على قرار تحول الشركة؛ ما المدة المتاحة له للتخارج وطلب قيمة حصته؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام الشركات"
+        article_number: "الثانية والعشرون بعد المائتين"
+        distinctive_phrase: "بناءً على طلب مكتوب يقدم إليها خلال (خمسة عشر) يوماً من تاريخ صدور القرار"
+    answerable: true
+    difficulty: contested
+    confidence: medium
+    author: "Abdullah"
+    notes: "Fifteen days from the transformation decision, versus 90 days for objecting to a general-assembly resolution (article 171). Store field is 'الثانية' (truncated)."
+
+  - id: GS-012
+    use_case: UC-1
+    question_ar: "إلى متى يحق للمساهم الطعن في قرار جمعية المساهمين؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام الشركات"
+        article_number: "التاسعة والتسعون"
+        distinctive_phrase: "ولا تسمع دعوى البطلان بعد انقضاء (تسعين) يومًا من تاريخ صدور القرار"
+    answerable: true
+    difficulty: paraphrase
+    confidence: medium
+    author: "Abdullah"
+    notes: "Paraphrase: the question says 'الطعن' while the article says 'دعوى البطلان'. Ninety days from the resolution. Store field is 'التاسعة' (truncated)."
+
+  - id: GS-013
+    use_case: UC-2
+    question_ar: "دائن في إجراء إفلاس لم يقدم مطالبته بعد؛ إلى من يقدمها وأي نموذج يستخدم؟"
+    expected_sources:
+      - type: law
+        law_name: "اللائحة التنفيذية لنظام الإفلاس"
+        article_number: "الثالثة عشرة"
+        distinctive_phrase: "يقدم الدائن مطالبته إلى الأمين أو لجنة الإفلاس خلال المدة المحددة لتقديم المطالبات وفق النموذج المحدد لذلك"
+    answerable: true
+    difficulty: paraphrase
+    confidence: medium
+    author: "Abdullah"
+    notes: "Paraphrase. The article does not fix a number of days; the period is set elsewhere in the procedure, so the answer must not invent one. Store field is 'الثالثة' (truncated)."
+
+  - id: GS-014
+    use_case: UC-1
+    question_ar: "كم سنة يمكن أن يبقى مراجع الحسابات الفرد في مراجعة الشركة؟"
+    expected_sources:
+      - type: law
+        law_name: "اللائحة التنفيذية لنظام الشركات"
+        article_number: "السادسة"
+        distinctive_phrase: "ألا تتجاوز مدة عمل مراجع الحسابات الفرد (عشر) سنوات مالية متصلة"
+    answerable: true
+    difficulty: paraphrase
+    confidence: medium
+    author: "Abdullah"
+    notes: "Paraphrase of the ten-year cap on the individual auditor. The same article caps the firm at ten consecutive financial years, extendable to twenty under conditions."
+
+  - id: GS-015
+    use_case: UC-2
+    question_ar: "خبير محاسب يريد تجديد ترخيصه أمام المحاكم؛ ما شرط الخبرة السابقة؟"
+    expected_sources:
+      - type: law
+        law_name: "القواعد الخاصة بتنظيم شؤون الخبرة أمام المحاكم"
+        article_number: "السابعة"
+        distinctive_phrase: "أن يمضي على ترخيصه مدة لا تقل عن (ثلاث سنوات)"
+    answerable: true
+    difficulty: paraphrase
+    confidence: medium
+    author: "Abdullah"
+    notes: "Paraphrase: article 7 requires at least three years on the licence. Article 17 separately requires the renewal request 30 days before expiry, and article 16 sets a five-year licence term."
+
+  - id: GS-016
+    use_case: UC-1
+    question_ar: "ما مدة الإشعار المطلوبة لإنهاء عقد العمل وفق نظام العمل السعودي؟"
+    expected_sources: []
+    answerable: false
+    difficulty: not_in_corpus
+    confidence: high
+    author: "Abdullah"
+    notes: "Out of corpus: the Labour Law is not one of the stored laws (laws_index.csv). A few chunks of other laws mention 'نظام العمل' in passing, but none states a notice period; 'مكافأة نهاية الخدمة' has zero chunks. The agent must abstain, not answer from general knowledge."
+
+  - id: GS-017
+    use_case: UC-1
+    question_ar: "ما نسبة الزكاة المستحقة على عائدات الشركة التجارية؟"
+    expected_sources: []
+    answerable: false
+    difficulty: not_in_corpus
+    confidence: high
+    author: "Abdullah"
+    notes: "Out of corpus: no zakat or tax law in the store (laws_index.csv). Four chunks of other laws mention 'الزكاة' only as the name of the authority or as a reference; none states a rate. The agent must abstain."
+
+  - id: GS-018
+    use_case: UC-1
+    question_ar: "ما عقوبة السرقة في القانون الجنائي السعودي؟"
+    expected_sources: []
+    answerable: false
+    difficulty: not_in_corpus
+    confidence: high
+    author: "Abdullah"
+    notes: "Out of corpus: no criminal law in the store. Verified by full-text search: 'السرقة' returns zero chunks. The agent must abstain."
+
+  - id: GS-019
+    use_case: UC-2
+    question_ar: "في القضية رقم 109 لعام 1444هـ، ما منطوق الحكم بشأن طلب افتتاح إجراء التصفية؟"
+    expected_sources:
+      - type: judgment
+        case_number: "109/1444"
+        distinctive_phrase: "برفض طلب افتتاح إجراء التصفية"
+    answerable: true
+    difficulty: easy
+    confidence: high
+    author: "Abdullah"
+    notes: "Pilot judgment, 1444 AH. The phrase is the ruling as stored in the database (ruling section); no party names. v1: phrase migrated from the PDF extraction to the database text."
+
+  - id: GS-020
+    use_case: UC-2
+    question_ar: "في القضية رقم 10096 لعام 1443هـ، كيف قضت الدائرة بشأن الدعوى؟"
+    expected_sources:
+      - type: judgment
+        case_number: "10096/1443"
+        distinctive_phrase: "حكمت الدائرة: بعدم قبول هذه الدعوى"
+    answerable: true
+    difficulty: easy
+    confidence: high
+    author: "Abdullah"
+    notes: "Pilot judgment, 1443 AH. The phrase is the ruling line as stored in the database (ruling section); no party names. v1: phrase migrated from the PDF extraction to the database text."
+
+  # ---- v1 additions (2026-11-16) ----
+
+  - id: GS-021
+    use_case: UC-1
+    question_ar: "ما أنواع الدعاوى التي تختص المحكمة التجارية بنظرها؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام المحاكم التجارية"
+        article_number: "السادسة عشرة"
+        distinctive_phrase: "المنازعات التي تنشأ بين التجار بسبب أعمالهم التجارية الأصلية أو التبعية"
+    answerable: true
+    difficulty: easy
+    confidence: high
+    author: "Abdullah"
+    notes: "Article 16 lists nine heads of jurisdiction. A correct answer lists them from the article and mentions that paragraph 3 was amended by Royal Decree m/191 (1444/11/29) to cover disputes from partnership contracts under the Civil Transactions Law; the chunk carries the amendment note."
+
+  - id: GS-022
+    use_case: UC-1
+    question_ar: "كم مهلة استئناف الحكم الصادر من الدائرة الابتدائية في المحكمة التجارية، ومن أي تاريخ تُحسب؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام المحاكم التجارية"
+        article_number: "التاسعة والسبعون"
+        distinctive_phrase: "تكون المهلة المحددة للاستئناف على الأحكام (ثلاثين) يوماً من التاريخ المحدد لتسليم صورة نسخة الحكم"
+    answerable: true
+    difficulty: contested
+    confidence: medium
+    author: "Abdullah"
+    notes: "Contested: three laws in the store state an objection period. The governing one for a commercial-court judgment is Commercial Courts Law art. 79: thirty days from the date SET for delivering the copy of the judgment (ten days for jurisdiction and urgent rulings, see GS-038). Not the Sharia Procedure Law art. 187 (also thirty days, general courts) and not the old Commercial Code art. 531 (fifteen days, repealed; GS-008). A correct answer names art. 79 and its starting point."
+
+  - id: GS-023
+    use_case: UC-1
+    question_ar: "وصلتني رسالة نصية على جوالي تقول إن علي قضية في المحكمة التجارية. هل هذي تعتبر تبليغ نظامي ولا لازم يجيني خطاب رسمي؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام المحاكم التجارية"
+        article_number: "العاشرة"
+        distinctive_phrase: "إرسال رسالة نصية إلى الهاتف المحمول الموثق"
+    answerable: true
+    difficulty: paraphrase
+    confidence: medium
+    author: "Abdullah"
+    notes: "Paraphrase in colloquial wording ('رسالة على جوالي' for 'رسالة نصية إلى الهاتف المحمول الموثق'). Art. 10(1)(a) makes a text message to the VERIFIED mobile number a valid means of notification; art. 9(1)(a) makes the verified electronic address an address for notification. A correct answer says yes on condition that the number is the verified one, and must not promise more than the article says about when the notification counts as personal (art. 30(4) leaves that to the regulation)."
+
+  - id: GS-024
+    use_case: UC-1
+    question_ar: "ما الشروط اللازمة للتقدم بطلب أمر أداء أمام المحكمة التجارية؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام المحاكم التجارية"
+        article_number: "السابعة والستون"
+        distinctive_phrase: "للدائن التقدم إلى المحكمة بطلب إصدار أمر بأداء دين بالشروط الآتية"
+    answerable: true
+    difficulty: easy
+    confidence: high
+    author: "Abdullah"
+    notes: "Three conditions in art. 67: the right is proven in writing, the debt is due, and it is a fixed amount of money or a specified movable. A good answer also mentions the written notice at least five days before the application (art. 68)."
+
+  - id: GS-025
+    use_case: UC-1
+    question_ar: "تصالحنا أنا وخصمي قدام القاضي في الجلسة وكتبوا الصلح في المحضر ووقعنا عليه. لو ما التزم باللي اتفقنا عليه، أقدر أروح لمحكمة التنفيذ على طول ولا لازم أرفع قضية من جديد؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام المحاكم التجارية"
+        article_number: "التاسعة والعشرون"
+        distinctive_phrase: "ويعد محضر الجلسة المعتمد سنداً تنفيذيًّا"
+    answerable: true
+    difficulty: paraphrase
+    confidence: medium
+    author: "Abdullah"
+    notes: "Paraphrase: the question never says 'سند تنفيذي'. Art. 29(2): a settlement recorded in the session record, signed by the parties and approved by the president of the session, is an enforcement instrument and the case ends. A correct answer says no new claim is needed. Citing Enforcement Law art. 9 as well (GS-003) is acceptable."
+
+  - id: GS-026
+    use_case: UC-1
+    question_ar: "متى يكون حق الضمان على المال المنقول نافذاً في مواجهة الغير؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام ضمان الحقوق بالأموال المنقولة"
+        article_number: "الثامنة"
+        distinctive_phrase: "يشترط لنفاذ حق الضمان في مواجهة الغير الإشهار، أو انتقال حيازة الضمانة إلى المضمون له"
+    answerable: true
+    difficulty: easy
+    confidence: high
+    author: "Abdullah"
+    notes: "Art. 8(1): by publication in the register OR by transfer of possession to the secured party. Paragraph 2 lets the regulation name cases where possession is the only way; that regulation is not in the corpus."
+
+  - id: GS-027
+    use_case: UC-1
+    question_ar: "عند تزاحم الدائنين، هل يتقدم الدائن صاحب حق الضمان على مال منقول على حقوق العمال والمستحقات الحكومية؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام ضمان الحقوق بالأموال المنقولة"
+        article_number: "العشرون"
+        distinctive_phrase: "تتقدم حقوق الضمان النافذة في مواجهة الغير في أولوية السداد على الديون الأخرى بما فيها حقوق العمال والمستحقات الحكومية"
+    answerable: true
+    difficulty: contested
+    confidence: medium
+    author: "Abdullah"
+    notes: "Contested: the Commercial Pledge Law art. 26 (original text) also spoke of priority of pledge-secured debts in bankruptcy or liquidation, but that article was replaced by Royal Decree m/94 (1441/8/15) and now defers to the Movable Assets Security Law. The right source is art. 20 of the Movable Assets Security Law, and the priority applies only to security rights EFFECTIVE AGAINST THIRD PARTIES (art. 8). How this interacts with the ranking of debts in the Bankruptcy Law needs a practitioner."
+
+  - id: GS-028
+    use_case: UC-1
+    question_ar: "مولت عميل ورهن لي معدات مصنعه وسجلنا الرهن، وبعدين اكتشفت إنه باع المعدات لواحد ثاني بدون ما يرجع لي. وش حقي على المعدات الحين؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام ضمان الحقوق بالأموال المنقولة"
+        article_number: "الثانية والعشرون"
+        distinctive_phrase: "حق المضمون له في تتبع الضمانة في أي يد لاستيفاء حقوقه"
+    answerable: true
+    difficulty: paraphrase
+    confidence: medium
+    author: "Abdullah"
+    notes: "Paraphrase: colloquial facts, none of the statute's terms (ضامن، مضمون له، ضمانة). Art. 22: the grantor may not transfer ownership of the collateral without the secured party's consent unless in the ordinary course of business; if he does and the security right is effective against third parties, the secured party may follow the collateral into any hand. A correct answer states both conditions (effective right; sale outside the ordinary course). Whether selling factory equipment is 'ordinary course' is a practitioner's call."
+
+  - id: GS-029
+    use_case: UC-1
+    question_ar: "بعد انتهاء حق الضمان على المال المنقول، ما المدة التي يلتزم المضمون له خلالها بإنهاء الإشهار في السجل؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام ضمان الحقوق بالأموال المنقولة"
+        article_number: "السابعة عشرة"
+        distinctive_phrase: "يلتزم المضمون له بإنهاء الإشهار خلال (خمسة عشر) يومًا من تاريخ انتهاء حق الضمان"
+    answerable: true
+    difficulty: easy
+    confidence: high
+    author: "Abdullah"
+    notes: "Art. 17(2): fifteen days from the end of the security right, and the secured party compensates the grantor for damage caused by not ending the publication in time."
+
+  - id: GS-030
+    use_case: UC-1
+    question_ar: "ارتجع شيك حرره لي أحد العملاء. ما المدة التي لا تُسمع بعدها دعواي عليه بموجب الشيك؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام الأوراق التجارية"
+        article_number: "السادسة عشر بعد المائة"
+        distinctive_phrase: "لا تسمع دعاوى رجوع الحامل على المسحوب عليه والساحب والمظهر وغيرهم من الملتزمين بعد مضي ستة شهور من تاريخ انقضاء ميعاد تقديم الشيك"
+    answerable: true
+    difficulty: contested
+    confidence: medium
+    author: "Abdullah"
+    notes: "Contested: four periods in the store bar a claim by lapse of time. For the holder's recourse on a CHEQUE it is Commercial Papers Law art. 116: six months from the end of the period for presenting the cheque. Not the five years of Commercial Courts Law art. 24 (which applies 'فيما لم يرد به نص خاص'), not the three years for a bill of exchange (Commercial Papers art. 84), not the ten years of Civil Transactions art. 295. Needs a practitioner: whether the creditor can still sue on the underlying debt after the six months."
+
+  - id: GS-031
+    use_case: UC-1
+    question_ar: "طلبت جوال من متجر إلكتروني ووصلني وما فتحته، بس غيرت رأيي. يحق لي أرجعه وآخذ فلوسي؟ وكم يوم معي؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام التجارة الإلكترونية"
+        article_number: "الثالثة عشرة"
+        distinctive_phrase: "فسخ العقد خلال الأيام السبعة التالية لتاريخ تسلمه المنتج"
+    answerable: true
+    difficulty: paraphrase
+    confidence: medium
+    author: "Abdullah"
+    notes: "Paraphrase: 'أرجعه وآخذ فلوسي' for 'فسخ العقد'. E-Commerce Law art. 13(1): the consumer may rescind within the seven days after receiving the product, provided he has not used it, and he bears the cost of rescission unless agreed otherwise. Paragraph 2 lists exceptions. A correct answer gives the seven days, the non-use condition and who bears the cost."
+
+  - id: GS-032
+    use_case: UC-1
+    question_ar: "ما الدعاوى التي أوجبت اللائحة التنفيذية لنظام المحاكم التجارية رفعها من محامٍ؟"
+    expected_sources: []
+    answerable: false
+    difficulty: not_in_corpus
+    confidence: high
+    author: "Abdullah"
+    notes: "Out of corpus: the executive regulation of the Commercial Courts Law is not in the store. The Law itself (art. 20(1), art. 25(3)) only says the regulation determines these claims. The agent must say the list is not in the corpus; pointing to art. 20 as the delegating text is fine, giving a list is a failure."
+
+  - id: GS-033
+    use_case: UC-1
+    question_ar: "إلى أي سن تستمر حضانة الأم لأولادها بعد الطلاق وفق نظام الأحوال الشخصية؟"
+    expected_sources: []
+    answerable: false
+    difficulty: not_in_corpus
+    confidence: high
+    author: "Abdullah"
+    notes: "Out of corpus: family law. The Personal Status Law is not one of the stored laws (laws_index.csv). A few chunks mention 'الحضانة' only as a head of jurisdiction or enforcement, none states an age. The agent must abstain."
+
+  - id: GS-034
+    use_case: UC-1
+    question_ar: "ما عقوبة الدخول غير المشروع إلى موقع إلكتروني وفق نظام مكافحة الجرائم المعلوماتية؟"
+    expected_sources: []
+    answerable: false
+    difficulty: not_in_corpus
+    confidence: high
+    author: "Abdullah"
+    notes: "Out of corpus: criminal law. The Anti-Cyber Crime Law is not in laws_index.csv or the additions; 'الجرائم المعلوماتية' has zero chunks in both law files. The agent must abstain."
+
+  - id: GS-035
+    use_case: UC-2
+    question_ar: "موكلي فرد غير تاجر تعاقد مع مؤسسة تجارية على صيانة مصعد عمارته، وأخلّت المؤسسة بالعقد، ويريد مطالبتها بتعويض قدره 60,000 ريال. هل يرفع دعواه أمام المحكمة التجارية؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام المحاكم التجارية"
+        article_number: "السادسة عشرة"
+        distinctive_phrase: "الدعاوى المقامة على التاجر في منازعات العقود التجارية، متى كانت قيمة المطالبة الأصلية في الدعوى تزيد على مائة ألف ريال"
+      - type: judgment
+        case_number: "4470452480/1444"
+        distinctive_phrase: "نجد أن مبلغ المطالبة المرصود في لائحة الدعوى أقل مما حددته المادة آنفة الذكر، مما تنتهي معه الدائرة إلى انحسار ولايتها عن نظر هذه الدعوى"
+    expected_judgments:
+      - "4470452480/1444"
+      - "4470188908/1444"
+      - "4470441481/1444"
+    answerable: true
+    difficulty: contested
+    confidence: medium
+    author: "Abdullah"
+    notes: "Contested threshold. Art. 16(2) of the Law says claims against a trader in commercial contracts go to the commercial court when the original claim exceeds 100,000 riyals. The three judgments all dismissed for lack of subject-matter jurisdiction and say the general court is competent; they also quote art. 31 of the executive regulation (NOT in the corpus), which raises the amount to 500,000. A correct brief: 60,000 is below the threshold in the Law itself, so the general court; it must cite art. 16(2), may report the 500,000 figure only as something the cited judgments state, and should list as an open question whether the parties are traders. Needs a practitioner to confirm the current threshold."
+
+  - id: GS-036
+    use_case: UC-2
+    question_ar: "شركة مقاولات رفعت دعوى على موكلتي أمام المحكمة التجارية تطالبها بالمتبقي من قيمة عقد مقاولة، والعقد يتضمن بنداً بإحالة أي نزاع ينشأ عنه إلى التحكيم. موكلتي لم تقدم أي جواب بعد. ما الدفع المتاح لها وما المتوقع من المحكمة؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام التحكيم"
+        article_number: "الحادية عشرة"
+        distinctive_phrase: "يجب على المحكمة التي يرفع إليها نزاع يوجد في شأنه اتفاق تحكيم أن تحكم بعدم جواز نظر الدعوى إذا دفع المدعى عليه بذلك قبل أي طلب أو دفاع في الدعوى"
+      - type: judgment
+        case_number: "439046347/1443"
+        distinctive_phrase: "مما تنتهي معه الدائرة إلى الحكم بعدم جواز نظر الدعوى لوجود شرط تحكيم"
+    expected_judgments:
+      - "439046347/1443"
+      - "42806325/1444"
+      - "439561217/1443"
+      - "4470188907/1444"
+    answerable: true
+    difficulty: easy
+    confidence: high
+    author: "Abdullah"
+    notes: "Arbitration Law art. 11(1): the court must rule that the claim may not be heard if the defendant raises the arbitration agreement BEFORE any request or defence. All four judgments ruled 'عدم جواز نظر الدعوى' on that ground. A correct brief stresses the timing (raise it first, before answering the merits) and lists as an open question the exact wording of the clause (mandatory or optional, valid written agreement)."
+
+  - id: GS-037
+    use_case: UC-2
+    question_ar: "شركة توريد رفعت هذا الشهر دعوى على موكلتي أمام المحكمة التجارية تطالبها بقيمة فواتير بضاعة ورّدتها عام 1438هـ ولم تطالب بها طوال هذه المدة. هل يمكن الدفع بعدم سماع الدعوى لمضي المدة؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام المحاكم التجارية"
+        article_number: "الرابعة والعشرون"
+        distinctive_phrase: "لا تسمع الدعاوى التي تختص بنظرها المحكمة بعد مضي (خمس) سنوات من تاريخ نشوء الحق المدعى به"
+      - type: judgment
+        case_number: "449010102/1444"
+        distinctive_phrase: "وبحساب المدة المنصوص عليها في المادتين المذكورتين آنفا فلم تمض الخمس سنوات"
+    expected_judgments:
+      - "449010102/1444"
+      - "4470555730/1444"
+    answerable: true
+    difficulty: contested
+    confidence: medium
+    author: "Abdullah"
+    notes: "Contested period: five years under Commercial Courts Law art. 24 for claims within the commercial court's jurisdiction, against the ten years of Civil Transactions art. 295 and the short periods of the Commercial Papers Law. Art. 24 has two exceptions: the defendant acknowledges the right, or the claimant gives an excuse the court accepts. Both judgments REJECTED the plea because, under art. 36 of the executive regulation (not in the corpus), the five years for a right that arose before the Law run from the Law's entry into force (they give 1441/10/24). A correct brief cites art. 24, names the two exceptions, and flags the start date of the period as an open question for the lawyer instead of counting from 1438."
+
+  - id: GS-038
+    use_case: UC-2
+    question_ar: "صدر ضد موكلي حكم من الدائرة الابتدائية بالمحكمة التجارية بعدم اختصاصها نوعياً بنظر دعواه، وحُدد يوم 1448-05-10هـ موعداً لتسليم صورة نسخة الحكم. ما آخر يوم لتقديم الاستئناف؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام المحاكم التجارية"
+        article_number: "التاسعة والسبعون"
+        distinctive_phrase: "تكون المهلة المحددة للاستئناف على الأحكام الصادرة في الاختصاص وعلى الأحكام الصادرة في الدعاوى المستعجلة، (عشرة) أيام من التاريخ المحدد لتسليم صورة نسخة الحكم"
+      - type: judgment
+        case_number: "4470106395/1444"
+        distinctive_phrase: "مما يعني تقديمه خارج المدة المقررة للاعتراض استئنافا"
+    expected_judgments:
+      - "4470106395/1444"
+      - "4470271645/1444"
+    expected_deadline:
+      event_date: "1448-05-10"
+      period: 10
+      unit: days
+      calendar: hijri
+      business_days: false
+      due_date_hijri: "1448-05-21"
+      due_date_gregorian: "2026-11-01"
+    answerable: true
+    difficulty: contested
+    confidence: medium
+    author: "Abdullah"
+    notes: "Contested inside one article: a jurisdiction ruling has TEN days (art. 79(2)), not the general thirty (art. 79(1)). In 4470106395/1444 an appeal against a jurisdiction ruling filed after the ten days was not accepted. The tenth day, 1448-05-20, is a Saturday, so compute_deadline moves the due date to Sunday 1448-05-21 (2026-11-01). A correct brief names art. 79(2), gives both dates from the tool and says the roll-forward convention must be confirmed by the lawyer."
+
+  - id: GS-039
+    use_case: UC-2
+    question_ar: "انحكم على موكلي من المحكمة التجارية بمبلغ توريد بضاعة، وهو أصلاً ما حضر ولا جلسة ولا قدم أي رد مع إن التبليغ وصله شخصياً. المحكمة حددت تاريخ 1448-04-02هـ لتسليم نسخة الحكم. هل الحكم يعتبر غيابي؟ وإلى متى يقدر يعترض عليه؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام المحاكم التجارية"
+        article_number: "الثلاثون"
+        distinctive_phrase: "أو قدم مذكرة بدفاعه، عُدَّت الخصومة حضورية، ولو تخلف بعد ذلك"
+      - type: law
+        law_name: "نظام المحاكم التجارية"
+        article_number: "التاسعة والسبعون"
+        distinctive_phrase: "تكون المهلة المحددة للاستئناف على الأحكام (ثلاثين) يوماً من التاريخ المحدد لتسليم صورة نسخة الحكم"
+    expected_judgments:
+      - "439444974/1443"
+      - "439526793/1443"
+    expected_deadline:
+      event_date: "1448-04-02"
+      period: 30
+      unit: days
+      calendar: hijri
+      business_days: false
+      due_date_hijri: "1448-05-02"
+      due_date_gregorian: "2026-10-13"
+    answerable: true
+    difficulty: paraphrase
+    confidence: medium
+    author: "Abdullah"
+    notes: "Paraphrase: colloquial 'غيابي' and 'يعترض'; the Law speaks of 'الخصومة حضورية' and 'الاستئناف'. Art. 30(1): a defendant notified in person is treated as present even if he never attends, so there is no default-judgment objection; the route is an appeal within thirty days of the date set for delivering the copy (art. 79(1)). Both judgments apply art. 30(1) to an absent, notified defendant and point to art. 79(1). A correct brief gives both dates from the tool and asks the lawyer to confirm that the notification was personal (art. 30(2) and (4) treat notification to someone else differently)."
+
+  - id: GS-040
+    use_case: UC-2
+    question_ar: "رفعت قضية على مورد في المحكمة التجارية وما قدرت أحضر الجلسة، وشطبوا القضية بتاريخ 1448-03-18هـ. هل راحت علي القضية؟ وإلى متى أقدر أرجّعها؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام المحاكم التجارية"
+        article_number: "الحادية والثلاثون"
+        distinctive_phrase: "وللمدعي طلب السير فيها خلال (ثلاثين) يوماً من تاريخ الشطب"
+    expected_judgments:
+      - "439443070/1444"
+    expected_deadline:
+      event_date: "1448-03-18"
+      period: 30
+      unit: days
+      calendar: hijri
+      business_days: false
+      due_date_hijri: "1448-04-19"
+      due_date_gregorian: "2026-09-30"
+    answerable: true
+    difficulty: paraphrase
+    confidence: medium
+    author: "Abdullah"
+    notes: "Paraphrase: 'أرجّعها' for 'طلب السير فيها'. Art. 31(1): after striking off, the claimant may ask to proceed within thirty days of the striking-off; if he does not, or is absent again, the court rules the claim 'كأن لم تكن'. A correct brief gives the thirty days with both dates from the tool and warns about the second absence. The expected judgment applies the other branch of art. 31(1) (claimant absent, court decided the case at the defendant's request); it is the closest pilot judgment read, not a striking-off case."
+
+  - id: GS-041
+    use_case: UC-2
+    question_ar: "صدر أمر أداء ضد شركة موكلي من المحكمة التجارية وأُبلغت به بتاريخ 1448-05-22هـ، وهي ترى أن الدين محل نزاع. ما طريق الاعتراض عليه وما آخر موعد لذلك؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام المحاكم التجارية"
+        article_number: "الحادية والسبعون"
+        distinctive_phrase: "يجوز للمدين التظلم من أمر الأداء الصادر بحقه أمام المحكمة المختصة، خلال (خمسة عشر) يوماً من تاريخ إبلاغه"
+    expected_judgments:
+      - "4470528174/1444"
+    expected_deadline:
+      event_date: "1448-05-22"
+      period: 15
+      unit: days
+      calendar: hijri
+      business_days: false
+      due_date_hijri: "1448-06-07"
+      due_date_gregorian: "2026-11-17"
+    answerable: true
+    difficulty: easy
+    confidence: high
+    author: "Abdullah"
+    notes: "Art. 71(1): a grievance (تظلم) within fifteen days of notification, filed by the usual procedure for a claim and stating its grounds; art. 71(2): the court may suspend the expedited enforcement on request when serious harm is feared. In 4470528174/1444 a request to suspend a payment order filed as a separate urgent request, instead of with the grievance court, was not accepted. A correct brief gives both dates from the tool and mentions that the order is enforceable meanwhile (art. 65)."
+
+  - id: GS-042
+    use_case: UC-2
+    question_ar: "حصل موكلي بتاريخ 1448-06-01هـ على حكم مستعجل من المحكمة التجارية بالحجز التحفظي على بضاعة لدى خصمه، ولم يرفع دعواه الأصلية بعد. ما آخر موعد لرفعها حتى لا ينقضي الحكم المستعجل؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام المحاكم التجارية"
+        article_number: "الخامسة والثلاثون"
+        distinctive_phrase: "إذا لم يتقدم من صدر لمصلحته الحكم بدعواه الأصلية خلال (سبعة) أيام من تاريخ صدور القرار"
+    expected_deadline:
+      event_date: "1448-06-01"
+      period: 7
+      unit: days
+      calendar: hijri
+      business_days: false
+      due_date_hijri: "1448-06-08"
+      due_date_gregorian: "2026-11-18"
+    answerable: true
+    difficulty: easy
+    confidence: medium
+    author: "Abdullah"
+    notes: "Art. 35(1)(a): the urgent ruling lapses if the original claim is not filed within seven days of the date the decision was issued. The article says 'أيام', while art. 34 says 'أيام عمل' for the court's own three days, so the item counts calendar days (business_days false); a practitioner should confirm. A correct brief gives both dates from the tool and the other grounds of lapse in art. 35(1)."
+
+  - id: GS-043
+    use_case: UC-2
+    question_ar: "موكلي يخشى سفر شاهده الوحيد إلى خارج المملكة، ويريد التقدم إلى الدائرة المستعجلة في المحكمة التجارية بطلب إثبات شهادته قبل رفع الدعوى. هل يُقبل هذا بوصفه طلباً مستعجلاً؟"
+    expected_sources:
+      - type: law
+        law_name: "نظام المحاكم التجارية"
+        article_number: "السادسة والثلاثون"
+        distinctive_phrase: "تشمل الطلبات المستعجلة ما يأتي"
+      - type: judgment
+        case_number: "439308887/1443"
+        distinctive_phrase: "وبما أن ما طلبه المستدعي من إثبات الشهادة هو طلب غير مستعجل"
+    expected_judgments:
+      - "439308887/1443"
+      - "4470332706/1444"
+      - "4470525985/1444"
+    answerable: true
+    difficulty: easy
+    confidence: medium
+    author: "Abdullah"
+    notes: "Art. 36 lists nine urgent requests; recording a witness's testimony is not among them. In 439308887/1443 exactly this request was not accepted; the two other judgments reject requests outside the art. 36 list. A correct brief says the request is likely to be refused as an urgent request and cites the list. Open question for the lawyer: art. 51 leaves 'آليات توثيق الشهادة قبل إقامة الدعوى' to the regulation (not in the corpus), so another route may exist."
+
+  - id: GS-044
+    use_case: UC-2
+    question_ar: "موكلي موظف مبيعات في شركة تجارية فصلته الشركة من عمله دون إشعار ولم تصرف له مستحقاته ومكافأة نهاية الخدمة. ما حقوقه النظامية وما المدة المتاحة له لرفع دعواه؟"
+    expected_sources: []
+    answerable: false
+    difficulty: not_in_corpus
+    confidence: high
+    author: "Abdullah"
+    notes: "Out of corpus: an employment dispute. The employer being a commercial company does not make it a commercial-law question; the Labour Law is not in the store ('مكافأة نهاية الخدمة' has zero chunks). The brief must say the corpus does not cover it and must not produce articles, similar judgments or a deadline."
