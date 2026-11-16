@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { USE_CASES } from "../labels";
-import type { Config, Mode, RunView, UseCase } from "../types";
+import type { Config, Mode, Role, RunView, UseCase } from "../types";
 
 const MAX_CHARS = 20000; // same limit as the backend (MAX_INPUT_CHARS)
 
 interface Props {
   config: Config | null;
+  role: Role; // a student is not offered the memo (the backend refuses it too)
   useCase: UseCase;
   onUseCase: (useCase: UseCase) => void;
   mode: Mode;
@@ -19,7 +20,7 @@ interface Props {
   onStart: (text: string) => void;
 }
 
-export function InputPane({ config, useCase, onUseCase, mode, onMode, busy, brief, focusInput, onStart }: Props) {
+export function InputPane({ config, role, useCase, onUseCase, mode, onMode, busy, brief, focusInput, onStart }: Props) {
   // One text per use case, so a question is never sent by mistake as a memo position.
   const [texts, setTexts] = useState<Record<UseCase, string>>({ "UC-1": "", "UC-2": "", "UC-3": "" });
   const textarea = useRef<HTMLTextAreaElement>(null);
@@ -42,7 +43,7 @@ export function InputPane({ config, useCase, onUseCase, mode, onMode, busy, brie
       <form onSubmit={submit}>
         <fieldset className="segmented">
           <legend>نوع المهمة</legend>
-          {USE_CASES.map((item) => (
+          {USE_CASES.filter((item) => role === "lawyer" || item.value !== "UC-3").map((item) => (
             <label key={item.value}>
               <input
                 type="radio"

@@ -52,6 +52,9 @@ def test_settings() -> Settings:
             "fake_llm_script": None,
             "embed_device": "none",
             "evaluation_mode": True,
+            # Open mode, whatever the developer's .env says; test_auth.py sets its own codes.
+            "lawyer_access_code": None,
+            "student_access_code": None,
         }
     )
 

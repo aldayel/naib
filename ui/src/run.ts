@@ -45,6 +45,8 @@ export interface UiError {
 export function describeError(error: unknown): UiError {
   if (error instanceof ApiError) {
     const messages: Record<number, string> = {
+      401: "رمز الدخول غير صحيح أو انتهت صلاحيته. اضغط «خروج» وأدخل الرمز من جديد.",
+      403: "هذا الإجراء متاح للمحامي فقط.",
       404: "العنصر المطلوب غير موجود.",
       409: "حالة المهمة لا تسمح بهذا الإجراء الآن.",
       422: "المُدخل غير مقبول: يجب ألا يكون فارغاً وألا يتجاوز 20000 حرف.",

@@ -10,7 +10,11 @@ export interface Config {
   provider: string;
   model: string;
   tool_call_budget: number;
+  auth_required: boolean; // true when the backend wants an access code
 }
+
+/** What an access code allows (src/naib/api/auth.py). A student cannot draft, approve or export a memo. */
+export type Role = "lawyer" | "student";
 
 /** A citable source (a law article or a judgment section). */
 export interface SourceRef {

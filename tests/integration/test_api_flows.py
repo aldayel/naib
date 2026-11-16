@@ -169,5 +169,11 @@ def test_api_responses_carry_no_direct_identifiers(client: TestClient) -> None:
 def test_config_exposes_no_secret(client: TestClient) -> None:
     config = client.get("/config").json()
 
-    assert set(config) == {"evaluation_mode", "provider", "model", "tool_call_budget"}
+    assert set(config) == {
+        "evaluation_mode",
+        "provider",
+        "model",
+        "tool_call_budget",
+        "auth_required",
+    }
     assert "key" not in json.dumps(config).lower()

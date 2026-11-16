@@ -40,9 +40,14 @@ class Settings(BaseSettings):
     tool_call_budget: int = Field(default=12, ge=1, le=12)
     token_budget: int = Field(default=200_000, gt=0)
     wall_clock_budget_seconds: int = Field(default=600, gt=0)
+    ask_lawyer_timeout_hours: int = 72
 
     # Shows the agent/baseline toggle in the UI. Off for normal lawyer use.
     evaluation_mode: bool = False
+
+    # Shared access codes (api/auth.py). Both unset or empty: the API is open (local use).
+    lawyer_access_code: SecretStr | None = None
+    student_access_code: SecretStr | None = None
 
 
 @lru_cache

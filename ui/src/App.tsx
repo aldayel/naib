@@ -2,16 +2,19 @@
 // panes. Every action follows the same path: POST -> listen to live events -> reload the run.
 import { useEffect, useRef, useState } from "react";
 
-import { answerQuestion, decideSection, getConfig, getRun, startRun, subscribe } from "./api";
+import { answerQuestion, decideSection, getConfig, getRun, signIn, signOut, startRun, storedCode, subscribe } from "./api";
+import { AccessScreen } from "./components/AccessScreen";
 import { AnswerPane } from "./components/AnswerPane";
 import { InputPane } from "./components/InputPane";
 import { SourceModal } from "./components/SourceModal";
 import { TracePane } from "./components/TracePane";
+import { label, ROLES } from "./labels";
 import { describeError, type UiError } from "./run";
-import type { Config, Decision, GateReport, Mode, OpenCitation, RunEvent, RunView, ToolCall, UseCase } from "./types";
+import type { Config, Decision, GateReport, Mode, OpenCitation, Role, RunEvent, RunView, ToolCall, UseCase } from "./types";
 
 export function App() {
   const [config, setConfig] = useState<Config | null>(null);
+  const [role, setRole] = useState<Role | null>(null); // null until the backend has told us
   const [useCase, setUseCase] = useState<UseCase>("UC-1");
   const [mode, setMode] = useState<Mode>("agent");
   const [run, setRun] = useState<RunView | null>(null); // last full view of the current run
@@ -26,10 +29,24 @@ export function App() {
 
   useEffect(() => {
     getConfig()
-      .then(setConfig)
+      .then((loaded) => {
+        setConfig(loaded);
+        if (!loaded.auth_required) {
+          setRole("lawyer"); // open backend: no code needed
+        } else if (storedCode()) {
+          // A code saved earlier in this tab is checked again; a wrong one leads to the access screen.
+          signIn(storedCode()).then(setRole, () => undefined);
+        }
+      })
       .catch((reason: unknown) => setError(describeError(reason)));
     return () => stopListening.current();
   }, []);
+
+  /** Forget the access code and start from a clean page (the access screen). */
+  function logout() {
+    signOut();
+    window.location.reload();
+  }
 
   /** Live events only feed the trace pane; the answer comes from the reload at the end. */
   function onEvent(event: RunEvent) {
@@ -108,34 +125,47 @@ export function App() {
       <header className="top">
         <h1>نائب</h1>
         <p>مساعد بحث في القانون التجاري السعودي — كل ادعاء موثَّق باقتباس تم التحقق منه</p>
+        {config?.auth_required && role && (
+          <div className="session">
+            <span data-testid="role">{label(ROLES, role)}</span>
+            <button type="button" onClick={logout}>
+              خروج
+            </button>
+          </div>
+        )}
       </header>
       {error && (
         <p className="error" role="alert">
           {error.message} {error.detail && <bdi className="detail">{error.detail}</bdi>}
         </p>
       )}
-      <main className="panes">
-        <InputPane
-          config={config}
-          useCase={useCase}
-          onUseCase={setUseCase}
-          mode={mode}
-          onMode={setMode}
-          busy={busy}
-          brief={brief}
-          focusInput={focusInput}
-          onStart={start}
-        />
-        <TracePane trace={trace} gate={gate} run={run} busy={busy} budget={config?.tool_call_budget ?? null} />
-        <AnswerPane
-          run={run}
-          busy={busy}
-          onOpenCitation={setOpenCitation}
-          onAnswer={answer}
-          onDecide={decide}
-          onDraftMemo={draftMemo}
-        />
-      </main>
+      {config?.auth_required && !role && <AccessScreen onSignedIn={setRole} />}
+      {role && (
+        <main className="panes">
+          <InputPane
+            config={config}
+            role={role}
+            useCase={useCase}
+            onUseCase={setUseCase}
+            mode={mode}
+            onMode={setMode}
+            busy={busy}
+            brief={brief}
+            focusInput={focusInput}
+            onStart={start}
+          />
+          <TracePane trace={trace} gate={gate} run={run} busy={busy} budget={config?.tool_call_budget ?? null} />
+          <AnswerPane
+            run={run}
+            role={role}
+            busy={busy}
+            onOpenCitation={setOpenCitation}
+            onAnswer={answer}
+            onDecide={decide}
+            onDraftMemo={draftMemo}
+          />
+        </main>
+      )}
       {openCitation && <SourceModal open={openCitation} onClose={() => setOpenCitation(null)} />}
     </>
   );

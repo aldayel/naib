@@ -61,6 +61,22 @@ p {
   font-size: 14px;
 }
 
+/* Role and logout, pushed to the far end of the header (shown only with access codes). */
+.session {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-inline-start: auto;
+  font-size: 14px;
+}
+
+/* The access-code screen: one narrow card in the middle of the page. */
+.access {
+  max-width: 420px;
+  margin: 48px auto;
+  padding-inline: 16px;
+}
+
 .panes {
   display: grid;
   grid-template-columns: minmax(280px, 1fr) minmax(300px, 1.1fr) minmax(420px, 2fr);
@@ -113,7 +129,8 @@ legend {
 }
 
 textarea,
-input[type="text"] {
+input[type="text"],
+input[type="password"] {
   width: 100%;
   padding: 10px;
   font: inherit;

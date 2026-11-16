@@ -1,13 +1,14 @@
 // Pane 3: what the lawyer reads and decides on. Depending on the run it shows the
 // ask_lawyer question, a verified answer (UC-1/UC-2) or the memo approval flow (UC-3).
 import { memoOf } from "../run";
-import type { Citation, Decision, OpenCitation, RunView } from "../types";
+import type { Citation, Decision, OpenCitation, Role, RunView } from "../types";
 import { AnswerView } from "./AnswerView";
 import { MemoView } from "./MemoView";
 import { QuestionCard } from "./QuestionCard";
 
 interface Props {
   run: RunView | null;
+  role: Role;
   busy: boolean;
   onOpenCitation: (open: OpenCitation) => void;
   onAnswer: (answer: string) => void;
@@ -15,7 +16,7 @@ interface Props {
   onDraftMemo: () => void;
 }
 
-export function AnswerPane({ run, busy, onOpenCitation, onAnswer, onDecide, onDraftMemo }: Props) {
+export function AnswerPane({ run, role, busy, onOpenCitation, onAnswer, onDecide, onDraftMemo }: Props) {
   const memo = memoOf(run);
   const answer = run?.result && !("memo" in run.result) ? run.result : null;
   const open = (citation: Citation) => run && onOpenCitation({ runId: run.id, citation });
@@ -38,7 +39,7 @@ export function AnswerPane({ run, busy, onOpenCitation, onAnswer, onDecide, onDr
       {run && answer && (
         <>
           <AnswerView answer={answer} grouped={run.use_case === "UC-2"} onOpen={open} />
-          {run.use_case === "UC-2" && run.status === "completed" && (
+          {role === "lawyer" && run.use_case === "UC-2" && run.status === "completed" && (
             <button type="button" className="primary" onClick={onDraftMemo}>
               صياغة مذكرة من هذا الملخص
             </button>
@@ -46,7 +47,9 @@ export function AnswerPane({ run, busy, onOpenCitation, onAnswer, onDecide, onDr
         </>
       )}
 
-      {run && memo && <MemoView runId={run.id} memo={memo} busy={busy} onDecide={onDecide} onOpen={open} />}
+      {run && memo && (
+        <MemoView runId={run.id} memo={memo} role={role} busy={busy} onDecide={onDecide} onOpen={open} />
+      )}
     </section>
   );
 }

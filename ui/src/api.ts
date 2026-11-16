@@ -1,6 +1,6 @@
 // All HTTP calls to the backend live here. Every URL is same-origin (/api, /config):
 // the bundle holds no backend address, no API key and no secret.
-import type { Config, Decision, Mode, RunEvent, RunView, SourceText, UseCase } from "./types";
+import type { Config, Decision, Mode, Role, RunEvent, RunView, SourceText, UseCase } from "./types";
 
 /** Events after which the backend closes the stream. */
 const TERMINAL = new Set(["paused", "completed", "awaiting_approval", "failed"]);
@@ -17,10 +17,39 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(url: string, body?: unknown): Promise<T> {
+// The access code the user typed (empty when the backend needs none). It is kept in
+// sessionStorage, so it lasts for this browser tab only. Storage can be blocked
+// (private mode), hence the try/catch: the code then lives in memory until a reload.
+const CODE_KEY = "naib-access-code";
+let accessCode = "";
+
+function storeCode(code: string) {
+  accessCode = code;
+  try {
+    if (code) sessionStorage.setItem(CODE_KEY, code);
+    else sessionStorage.removeItem(CODE_KEY);
+  } catch {
+    // storage is unavailable; the in-memory copy is enough for this page
+  }
+}
+
+/** The code saved earlier in this tab, or "" when there is none. */
+export function storedCode(): string {
+  try {
+    return sessionStorage.getItem(CODE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** Send a request with the access code (if any); throw ApiError when it fails. */
+async function send(url: string, body?: unknown): Promise<Response> {
+  const headers: Record<string, string> = {};
+  if (accessCode) headers["Authorization"] = `Bearer ${accessCode}`;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
   const response = await fetch(url, {
     method: body === undefined ? "GET" : "POST",
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!response.ok) {
@@ -28,11 +57,32 @@ async function request<T>(url: string, body?: unknown): Promise<T> {
     const detail = (payload as { detail?: unknown } | null)?.detail;
     throw new ApiError(response.status, typeof detail === "string" ? detail : JSON.stringify(detail ?? ""));
   }
-  return (await response.json()) as T;
+  return response;
+}
+
+async function request<T>(url: string, body?: unknown): Promise<T> {
+  return (await (await send(url, body)).json()) as T;
 }
 
 export function getConfig(): Promise<Config> {
   return request<Config>("/config");
+}
+
+/** Ask the backend which role a code has. A valid code is kept; a wrong one is forgotten. */
+export async function signIn(code: string): Promise<Role> {
+  accessCode = code;
+  try {
+    const { role } = await request<{ role: Role }>("/api/session");
+    storeCode(code);
+    return role;
+  } catch (error) {
+    storeCode("");
+    throw error;
+  }
+}
+
+export function signOut() {
+  storeCode("");
 }
 
 /** Start a run. "wait: false" makes the backend answer at once with the run id. */
@@ -72,8 +122,17 @@ export function getSource(runId: string, sourceId: string): Promise<SourceText> 
   return request<SourceText>(`/api/runs/${runId}/sources/${encodeURIComponent(sourceId)}`);
 }
 
-export function exportUrl(runId: string): string {
-  return `/api/runs/${runId}/export`;
+/**
+ * Download the approved memo as a DOCX file. A plain link cannot send the access code,
+ * so the file is fetched here and handed to the browser through a temporary link.
+ */
+export async function downloadExport(runId: string): Promise<void> {
+  const file = await (await send(`/api/runs/${runId}/export`)).blob();
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = `naib-memo-${runId.slice(0, 8)}.docx`;
+  link.click();
+  URL.revokeObjectURL(link.href);
 }
 
 /**
@@ -82,7 +141,9 @@ export function exportUrl(runId: string): string {
  * Returns a function that stops listening.
  */
 export function subscribe(runId: string, onEvent: (event: RunEvent) => void, onEnd: () => void): () => void {
-  const stream = new EventSource(`/api/runs/${runId}/events`);
+  // EventSource cannot send headers, so this one route takes the code in the URL.
+  const access = accessCode ? `?access=${encodeURIComponent(accessCode)}` : "";
+  const stream = new EventSource(`/api/runs/${runId}/events${access}`);
   const finish = () => {
     stream.close(); // otherwise the browser reconnects and replays the stream
     onEnd();

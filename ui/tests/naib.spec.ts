@@ -29,6 +29,42 @@ test("(e) the mode toggle is visible in evaluation mode", async ({ page }) => {
   await expect(page.getByTestId("needs-brief")).toBeVisible();
 });
 
+// The test backend runs without access codes, so this test fakes the two answers the page
+// asks for (/config and /api/session). It checks the page only; the backend rules are
+// checked in tests/integration/test_auth.py.
+test("(f) the access-code screen: wrong code, student view, logout", async ({ page }) => {
+  await page.route("**/config", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), auth_required: true } });
+  });
+  await page.route("**/api/session", (route) =>
+    route.request().headers()["authorization"] === "Bearer student-code"
+      ? route.fulfill({ json: { role: "student" } })
+      : route.fulfill({ status: 401, json: { detail: "wrong code" } }),
+  );
+  await page.goto("/");
+
+  const code = page.getByLabel("رمز الدخول");
+  await expect(code).toBeVisible();
+  await expect(page.locator("#main-input")).toHaveCount(0);
+
+  await code.fill("not-the-code");
+  await page.getByRole("button", { name: "دخول" }).click();
+  await expect(page.getByRole("alert")).toHaveText("رمز الدخول غير صحيح.");
+
+  await code.fill("student-code");
+  await page.getByRole("button", { name: "دخول" }).click();
+  await expect(page.getByTestId("role")).toContainText("طالب");
+  await expect(page.getByRole("radio", { name: "سؤال بحثي" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "مسودة مذكرة" })).toHaveCount(0);
+
+  await page.reload(); // the code is kept for this tab
+  await expect(page.getByTestId("role")).toContainText("طالب");
+
+  await page.getByRole("button", { name: "خروج" }).click();
+  await expect(page.getByLabel("رمز الدخول")).toBeVisible();
+});
+
 test("(a) UC-1 shows tool-call cards, the gate report and cited claims", async ({ page }) => {
   await page.locator("#main-input").fill(QUESTION);
   await shot(page, "01-input");

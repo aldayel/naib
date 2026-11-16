@@ -2,8 +2,9 @@
 
 ``/health`` reports that the process is up. ``/ready`` additionally checks that the
 database answers, and returns 503 when it does not. Run endpoints live in
-``naib.api.routes.runs``. When ``ui/dist`` exists (after ``npm run build``) the same
-process serves the web panel, so the frontend bundle never needs an API key or a URL.
+``naib.api.routes.runs`` and sit behind the access check in ``naib.api.auth``. When
+``ui/dist`` exists (after ``npm run build``) the same process serves the web panel, so the
+frontend bundle never needs an API key or a URL.
 """
 
 from pathlib import Path
@@ -12,6 +13,7 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, Response, status
 from fastapi.staticfiles import StaticFiles
 
+from naib.api.auth import RoleDep, auth_required, current_role
 from naib.api.routes import runs
 from naib.settings import Settings, get_settings
 from naib.store.db import database_reachable
@@ -46,10 +48,18 @@ def config(settings: SettingsDep) -> dict[str, object]:
         "provider": settings.llm_provider,
         "model": "fake-scripted" if settings.llm_provider == "fake" else settings.llm_model,
         "tool_call_budget": settings.tool_call_budget,
+        "auth_required": auth_required(settings),
     }
 
 
-app.include_router(runs.router, prefix="/api")
+@app.get("/api/session")
+def session(role: RoleDep) -> dict[str, str]:
+    """The role of the caller's access code; the UI uses it to check a code."""
+    return {"role": role}
+
+
+# Every run endpoint needs a valid access code when one is configured (api/auth.py).
+app.include_router(runs.router, prefix="/api", dependencies=[Depends(current_role)])
 
 _UI_DIST = Path(__file__).parents[3] / "ui" / "dist"
 if _UI_DIST.is_dir():

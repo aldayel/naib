@@ -12,9 +12,10 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
-from naib.agent.audit import fetch_source_text
+from naib.agent.audit import approvals_view, fetch_source_text
 from naib.agent.harness import Harness
 from naib.agent.runtime import build_harness, get_engine
+from naib.api.auth import RoleDep, require_lawyer
 from naib.api.events import bus
 from naib.api.export import all_sections_approved, build_docx
 from naib.baseline.workflow import run_baseline
@@ -127,13 +128,13 @@ def run_view(run: Run) -> dict[str, Any]:
                 "result_size": call.result_size,
                 "error": call.error,
                 "latency_ms": call.latency_ms,
+                # Tokens of the model turn that requested the call (see store.models.ToolCall).
+                "tokens_in": call.tokens_in,
+                "tokens_out": call.tokens_out,
             }
             for call in run.tool_calls
         ],
-        "approvals": [
-            {"section_key": a.section_key, "decision": a.decision, "edited_text": a.edited_text}
-            for a in run.approvals
-        ],
+        "approvals": approvals_view(run.approvals),
         "meta": {
             "provider": run.provider,
             "model": run.model,
@@ -207,7 +208,11 @@ def _load(session: Session, run_id: str) -> Run:
 
 
 @router.post("/runs")
-def create_run(request: RunRequest, response: Response, settings: SettingsDep) -> dict[str, Any]:
+def create_run(
+    request: RunRequest, response: Response, settings: SettingsDep, role: RoleDep
+) -> dict[str, Any]:
+    if request.use_case == "UC-3":
+        require_lawyer(role)  # a student may research (UC-1, UC-2) but not draft a memo
     with Session(get_engine(settings.db_url)) as session:
         payload = clean_input(session, request)
 
@@ -241,7 +246,7 @@ def answer_run(
     return _dispatch(settings, work, request.wait, response)
 
 
-@router.post("/runs/{run_id}/approval")
+@router.post("/runs/{run_id}/approval", dependencies=[Depends(require_lawyer)])
 def approve_section(
     run_id: str, request: ApprovalRequest, response: Response, settings: SettingsDep
 ) -> dict[str, Any]:
@@ -277,7 +282,7 @@ def run_events(run_id: str) -> StreamingResponse:
     )
 
 
-@router.get("/runs/{run_id}/export")
+@router.get("/runs/{run_id}/export", dependencies=[Depends(require_lawyer)])
 def export_memo(run_id: str, settings: SettingsDep) -> Response:
     with Session(get_engine(settings.db_url)) as session:
         run = _load(session, run_id)

@@ -2,14 +2,15 @@
 // approve / edit / reject. Export stays disabled until every section is approved.
 import { useState } from "react";
 
-import { exportUrl } from "../api";
+import { downloadExport } from "../api";
 import { DISCLAIMER, label, MEMO_STATUS } from "../labels";
-import type { Citation, Decision, Memo, MemoSection } from "../types";
+import type { Citation, Decision, Memo, MemoSection, Role } from "../types";
 import { AnswerView } from "./AnswerView";
 
 interface Props {
   runId: string;
   memo: Memo;
+  role: Role;
   busy: boolean;
   onDecide: (sectionKey: string, decision: Decision, text: string) => void;
   onOpen: (citation: Citation) => void;
@@ -83,10 +84,17 @@ function ApprovalCard({ section, onDecide, onOpen }: { section: MemoSection } & 
   );
 }
 
-export function MemoView({ runId, memo, busy, onDecide, onOpen }: Props) {
+export function MemoView({ runId, memo, role, busy, onDecide, onOpen }: Props) {
+  const [exportFailed, setExportFailed] = useState(false);
+  const isLawyer = role === "lawyer"; // only a lawyer decides on sections and exports
   const approved = memo.sections.filter((section) => section.status === "approved");
   const allApproved = approved.length === memo.sections.length;
   const proposed = memo.sections.find((section) => section.status === "proposed");
+
+  function exportMemo() {
+    setExportFailed(false);
+    downloadExport(runId).catch(() => setExportFailed(true));
+  }
 
   return (
     <div className="memo">
@@ -101,7 +109,7 @@ export function MemoView({ runId, memo, busy, onDecide, onOpen }: Props) {
         ))}
       </ol>
 
-      {proposed && !busy && <ApprovalCard section={proposed} onDecide={onDecide} onOpen={onOpen} />}
+      {proposed && !busy && isLawyer && <ApprovalCard section={proposed} onDecide={onDecide} onOpen={onOpen} />}
       {busy && <p role="status">جارٍ صياغة القسم التالي…</p>}
 
       {approved.map((section) => (
@@ -119,16 +127,25 @@ export function MemoView({ runId, memo, busy, onDecide, onOpen }: Props) {
         <button
           type="button"
           className="primary"
-          disabled={!allApproved}
+          disabled={!allApproved || !isLawyer}
           aria-describedby="export-hint"
-          onClick={() => window.location.assign(exportUrl(runId))}
+          onClick={exportMemo}
         >
           تصدير DOCX
         </button>
         <span id="export-hint" className="hint">
-          {allApproved ? "كل الأقسام معتمدة؛ المذكرة جاهزة للتصدير." : "يُتاح التصدير بعد اعتماد كل الأقسام."}
+          {!isLawyer
+            ? "الاعتماد والتصدير متاحان للمحامي فقط."
+            : allApproved
+              ? "كل الأقسام معتمدة؛ المذكرة جاهزة للتصدير."
+              : "يُتاح التصدير بعد اعتماد كل الأقسام."}
         </span>
       </div>
+      {exportFailed && (
+        <p className="banner warn" role="alert">
+          تعذّر تصدير المذكرة. أعد المحاولة.
+        </p>
+      )}
       <p className="disclaimer" data-testid="disclaimer">
         {DISCLAIMER}
       </p>

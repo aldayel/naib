@@ -27,6 +27,9 @@ export default defineConfig({
       EMBED_DEVICE: "none",
       LLM_PROVIDER: "fake",
       EVALUATION_MODE: "true",
+      // Open mode (no access codes), whatever the developer's .env says.
+      LAWYER_ACCESS_CODE: "",
+      STUDENT_ACCESS_CODE: "",
     },
   },
 });

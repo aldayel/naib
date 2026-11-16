@@ -66,6 +66,11 @@ export const MEMO_STATUS: Record<string, string> = {
   approved: "معتمد",
 };
 
+export const ROLES: Record<string, string> = {
+  lawyer: "محامٍ",
+  student: "طالب (بحث فقط)",
+};
+
 /** Arabic wording for a code, or the code itself when we have none. */
 export function label(table: Record<string, string>, code: string): string {
   return table[code] ?? code;
