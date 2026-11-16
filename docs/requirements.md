@@ -28,8 +28,13 @@
 | Law student (secondary) | Study commercial jurisprudence with sources | UC-1, UC-2 |
 | Reviewer or instructor | Check that the team controls the agent | All; reads the trace and the evaluation report |
 
-There is no login and no role model in the code (single local user, ADR-006). "Read-only" for
-the student is a usage convention, not an enforced permission.
+Access is by two optional shared codes, one per role (`api/auth.py`, settings
+`LAWYER_ACCESS_CODE` and `STUDENT_ACCESS_CODE`). When at least one is set, every `/api/*` call
+needs a valid code, and "read-only" for the student is enforced: a student code may start UC-1
+and UC-2 runs, read them and answer an `ask_lawyer` question, but is refused (403) a UC-3 run,
+a section approval and an export. When neither is set the API is open and every caller is
+treated as a lawyer (single local user, ADR-006). Not enforced: there are no per-user accounts,
+so a run has no owner and the audit trail does not name a person, and there is no rate limiting.
 
 | ID | Use case | Success | Failure the system must handle |
 |---|---|---|---|
@@ -64,7 +69,7 @@ the student is a usage convention, not an enforced permission.
 | ID | Requirement | Acceptance criteria | Built |
 |---|---|---|---|
 | FR-011 | Given a completed UC-2 brief and the lawyer's position, the system shall propose a memo one section at a time. | Four fixed sections (`facts`, `legal_basis`, `precedents`, `requests`); after each draft the run status is `awaiting_approval` and the next section is not drafted. | `agent/schemas.py::MEMO_SECTIONS`, `agent/harness.py::_complete` |
-| FR-012 | The system shall let the lawyer approve, edit or reject each section. | `approved` and `edited` move to the next section; `rejected` redrafts the same section with the lawyer's note; a decision on a section that is not the current one is refused (HTTP 409). The `approvals` table keeps the latest decision per section. *Changed from M1:* "edited" was added; a rejected section is redrafted, not dropped. | `agent/harness.py::decide`, `api/routes/runs.py::approve_section` |
+| FR-012 | The system shall let the lawyer approve, edit or reject each section. | `approved` and `edited` move to the next section; `rejected` redrafts the same section with the lawyer's note; a decision on a section that is not the current one is refused (HTTP 409). The `approvals` table is append-only: every decision is its own row with the lawyer's note and a timestamp, the current decision of a section is its latest row, and the run view lists the earlier ones under `history`. *Changed from M1:* "edited" was added; a rejected section is redrafted, not dropped. | `agent/harness.py::decide`, `api/routes/runs.py::approve_section` |
 | FR-013 | The system shall block export until every section is approved and shall put the disclaimer in every export. | `GET /api/runs/{id}/export` returns 409 until all four sections are `approved`; the DOCX carries "مُعدّ بمساعدة الذكاء الاصطناعي — يتطلب مراجعة المحامي" in the body and in the page footer. | `api/export.py`, `api/routes/runs.py::export_memo` |
 
 ### 3.4 The seven tools
@@ -77,7 +82,7 @@ the student is a usage convention, not an enforced permission.
 | FR-017 | `get_judgment(case_number, year?, section?, offset?)` shall return the sectioned judgment and the court summary, with party names pseudonymized. | Sections `summary`, `facts`, `reasons`, `ruling` when present, 2,500 characters per call with `next_offset` for paging; errors `judgment_not_found`, `ambiguous_case_number`, `section_not_found`. | `tools/get_judgment.py` |
 | FR-018 | `judgments_citing(law, article, k?)` shall return judgments that cite the article, with the citing passage. | Results come from `citations_graph`; each has the matched citation text and about 600 characters of context; errors `law_not_found`, `no_citing_judgments`. | `tools/judgments_citing.py` |
 | FR-019 | `compute_deadline(event_date, period, unit, calendar, business_days?)` shall return the last day of a period in both calendars. | Event day excluded; a last day on Friday, Saturday or a recorded holiday moves to the next working day; the result lists the arithmetic steps and warnings; errors `invalid_date`, `unsupported_combination`, `out_of_range`. *Changed from M1:* `unit` and `business_days` were added; the working week is Sunday to Thursday as recorded in `data/holidays.yaml`. | `tools/compute_deadline.py`, `text/hijri.py` |
-| FR-020 | `ask_lawyer(question, options?)` shall pause the run, and the lawyer's answer shall resume the same run. | The run status becomes `paused`; the whole conversation state is stored in `runs.state`; `POST /api/runs/{id}/answer` resumes under the same id; answering a run that is not paused returns 409. *Changed from M1:* there is no cancel action and no timeout; a paused run waits until it is answered. | `tools/ask_lawyer.py`, `agent/harness.py::resume` |
+| FR-020 | `ask_lawyer(question, options?)` shall pause the run, and the lawyer's answer shall resume the same run. | The run status becomes `paused`; the whole conversation state is stored in `runs.state`; `POST /api/runs/{id}/answer` resumes under the same id; answering a run that is not paused returns 409. An answer that arrives more than `ask_lawyer_timeout_hours` (default 72) after the pause is not used: the run is completed with the label `expired` and an empty answer, without a model call. *Changed from M1:* there is no cancel action; the timeout is checked when the run is answered, so an unanswered run stays `paused`. | `tools/ask_lawyer.py`, `agent/harness.py::resume`, `agent/harness.py::expire_if_stale` |
 | FR-021 | The tool layer shall expose exactly these seven tools. | `TOOLS` has exactly seven keys; the only other callable is the terminal `finish`. | `tools/registry.py` |
 | FR-022 | Each tool shall validate its arguments against a typed schema and return a structured error for invalid input. | Unknown arguments are rejected (`extra="forbid"`); a validation failure returns `invalid_arguments` with field and problem; no exception or stack trace reaches the model. | `tools/base.py::ToolInput`, `tools/registry.py::execute` |
 
@@ -92,7 +97,7 @@ the student is a usage convention, not an enforced permission.
 | FR-027 | The citation gate shall verify every cited quote verbatim in the cited source after Arabic normalization, and the source must have been returned by a tool in the same run. | `normalize(quote) in normalize(full source text)`; the full text is read from the database, not from the snippet the model saw. Failure reasons: `source_not_retrieved_in_this_task`, `quote_too_short`, `quote_not_found_in_source`. | `agent/citation_gate.py::check_citation`, `agent/audit.py::fetch_source_text` |
 | FR-028 | The citation gate shall be deterministic and shall not call an LLM. | `citation_gate.py` imports no LLM module; source text is only the haystack of a substring test. | `agent/citation_gate.py` |
 | FR-029 | The harness shall remove every claim that fails the gate and report it. | Failed claims are listed under `unsupported` with their reasons and counted in the gate report. | `agent/citation_gate.py::verify_claims` |
-| FR-030 | The harness shall log every tool call as it happens. | One `tool_calls` row per call with arguments, result, result SHA-256, result size, result count, error and latency. *Changed from M1:* tokens are recorded per run (`runs.tokens_in`, `runs.tokens_out`, `runs.llm_calls`), because tokens are spent by LLM calls, not by tool calls. | `agent/audit.py::log_tool_call` |
+| FR-030 | The harness shall log every tool call as it happens. | One `tool_calls` row per call with arguments, result, result SHA-256, result size, result count, error, latency and tokens. A tool call spends no tokens itself: `tool_calls.tokens_in` and `tokens_out` are the tokens of the model turn that requested the call, placed on the first call of the turn (0 on the others, and 0 on the baseline's fixed searches). Run totals stay in `runs.tokens_in`, `runs.tokens_out`, `runs.llm_calls`; a turn that logs no tool call (`finish`) is counted there only. | `agent/audit.py::log_tool_call` |
 | FR-031 | The system shall show the trace to the lawyer for every run. | Every run view returned by the API contains `trace`; the UI trace pane shows one card per tool call and the gate report. | `api/routes/runs.py::run_view`, `ui/src/components/TracePane.tsx` |
 | FR-032 | The harness shall treat retrieved text as data and shall not execute instructions found in it. | The harness executes only the model's structured tool calls, each checked against the allow-list and its schema; text inside a source cannot add a tool, skip the gate or change the budget. | `agent/harness.py`, `tools/base.py::wrap_source` |
 | FR-033 | The system shall pseudonymize party names at ingestion and shall not store national IDs, iqama numbers, phone numbers, IBANs or emails. | Names are replaced by stable placeholders per judgment; identifiers are replaced by fixed markers before any text is stored. Name detection is rule-based and incomplete; the measured residue is in `docs/ingestion-report.md`. | `ingest/pseudonymize.py` |
@@ -191,8 +196,8 @@ action that files or sends on the lawyer's behalf.
 | Legal review of the golden set | The team are not lawyers; `review.status` is pending | Golden-set owner |
 | Executive regulation of the Commercial Courts Law | Not in the corpus (ADR-010); the agent must answer "not found" for it | Data owner |
 | Corpus hash per run | Not built (NFR-009) | Harness owner |
-| Cancel or timeout for a paused run | Not built (FR-020) | Harness owner |
-| Decision history for memo sections | Only the latest decision per section is stored (FR-012) | Harness owner |
+| Cancel or timeout for a paused run | Timeout built (FR-020): an answer that arrives more than `ASK_LAWYER_TIMEOUT_HOURS` (default 72) after the pause ends the run with the label `expired`. The check runs when the run is answered; an unanswered run stays `paused` in the database. Cancel is not built | Harness owner |
+| Decision history for memo sections | Built (FR-012): every decision is its own `approvals` row with its note and time | Harness owner |
 | Official Eid holiday spans | `data/holidays.yaml` records none; `compute_deadline` warns instead | Tools owner |
 
 ## 8. Traceability

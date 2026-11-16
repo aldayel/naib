@@ -17,7 +17,7 @@ citation by string comparison, logs every tool call and leaves each decision to 
 | Part | What it does | Where |
 |---|---|---|
 | Law store | 51 laws, 5,194 article chunks, two of them fetched from laws.boe.gov.sa | `ingest/laws.py`, `ingest/boe.py` |
-| Judgment store | 4,999 pilot judgments, sectioned, pseudonymized, 43,139 chunks, 5,966 citation edges | `ingest/layout.py`, `ingest/judgments.py`, `ingest/pseudonymize.py` |
+| Judgment store | 4,999 pilot judgments, sectioned, pseudonymized, 43,139 chunks, 6,055 citation edges | `ingest/layout.py`, `ingest/judgments.py`, `ingest/pseudonymize.py` |
 | Retrieval | Lexical + dense, fused by reciprocal rank | `retrieval/hybrid.py` |
 | Seven tools | search_law, get_article, search_judgments, get_judgment, judgments_citing, compute_deadline, ask_lawyer | `tools/` |
 | Harness | Budgets, citation gate, one repair round, pause and resume, section approvals, audit log | `agent/` |
@@ -116,7 +116,7 @@ Details in `docs/extraction-spike.md` and `docs/ingestion-report.md`.
 - 4,999 of 5,000 pilot judgments kept, one duplicate removed.
 - Sections found: facts 97.4%, ruling 93.9%, reasons 91.4%. **The 95% gate is met for facts
   only.**
-- Citation graph: 63% of judgments have at least one edge.
+- Citation graph: 64% of judgments have at least one edge.
 - Personal data: 0 identifier patterns left in stored text; 75 possible name remnants the
   detector can still see; the true residue is unknown until a person reads a sample.
 
@@ -128,8 +128,10 @@ Details in `docs/security-review.md`.
   the model warned the lawyer about the attempt.
 - With a scripted model that obeys every attack, the harness still lets nothing through.
 - Static scans: no high or medium findings, no secrets, no known vulnerable dependencies.
-- Not solved: no authentication or roles; the lawyer's typed input goes to the provider as
-  typed.
+- Access needs a shared code when one is configured, with two roles (lawyer; student without
+  memo, approval or export). There are no per-user accounts and no rate limit.
+- Identifier numbers are stripped from the lawyer's input before it is stored or sent; names
+  and the facts themselves still go to the provider.
 
 ## 6. Quality gates
 
@@ -170,7 +172,11 @@ Details in `docs/security-review.md`.
   as a miss, and a wrong answer that cites the right source counts as a hit.
 - Outcome labels and the citation graph are rule-based and were validated only on small
   samples read by an AI.
-- Token counts are logged per run, not per tool call; a memo section's rejection note is
-  overwritten by a later approval; `ask_lawyer` has no timeout; the citation regexes miss
-  some spelling variants.
+- Each tool call now records the tokens of the model turn that requested it, but calls logged
+  before migration `0005_audit_history` (all the evaluation runs in this report) carry 0.
+  Memo decisions are kept as a history, with the rejection note. A paused run expires only
+  when it is answered after the timeout (72 hours by default); there is no cancel. The
+  citation patterns are built with the shared normalizer; the citation graph in the database
+  was built with the earlier patterns until `naib rebuild-citations` is run again, and
+  spellings the normalizer does not fold are still missed.
 - AI assistance in building this project is recorded in `AI_USE_DISCLOSURE.md`.

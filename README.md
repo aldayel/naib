@@ -79,6 +79,70 @@ torch, so it runs with `EMBED_DEVICE=none` (lexical retrieval only), and it does
 knowledge base: run the ingestion steps 4 and 5 from the host against the same database. For
 hybrid retrieval use `naib serve` on the host as above.
 
+### Access control
+
+By default the API is open: fine on your own machine, not on a network. Before deploying, set
+at least one of these in `.env` (long random values):
+
+```
+LAWYER_ACCESS_CODE=...     # everything
+STUDENT_ACCESS_CODE=...    # UC-1 and UC-2 only
+```
+
+When at least one is set, every `/api/*` call needs the header `Authorization: Bearer <code>`,
+otherwise the answer is 401. The web page asks for the code once, keeps it in the browser tab
+(`sessionStorage`) and has a «خروج» (logout) button. `GET /api/session` returns the role of a
+code. `/health`, `/ready`, `/config` and the static web page stay open; `/config` reports
+`auth_required`.
+
+| | lawyer | student |
+|---|---|---|
+| Start UC-1 / UC-2, read runs, sources and events, answer an `ask_lawyer` question | yes | yes |
+| Start UC-3 (memo), `POST /approval`, `GET /export` | yes | 403 |
+
+The live-trace route `GET /api/runs/{id}/events` also accepts the code as `?access=<code>`,
+because the browser's EventSource cannot send headers. That puts the code in the URL of that
+one request, so serve the app over HTTPS and keep access logs private.
+
+Limits: these are two shared codes, not user accounts. The API knows a caller's role, not who
+they are, so anyone with a valid code can read or answer any run whose id they know, and the
+audit trail does not record who acted. There is no rate limiting or lock-out after wrong
+codes, and a code is changed only by editing `.env` and restarting. Code: `src/naib/api/auth.py`.
+
+## Deployment (free Hugging Face Space)
+
+The whole system runs in one container: PostgreSQL 16 + pgvector with the pilot corpus
+restored at build time, the e5 embedding model on CPU, the API and the web panel
+(`deploy/Dockerfile`). A free Space (2 vCPU, 16 GB RAM) is enough; the free managed
+Postgres tiers are not (the database is about 870 MB with embeddings).
+
+```text
+hf auth login                                   # once, with a write token
+python deploy/deploy_space.py --space <user>/naib
+```
+
+The script dumps the local database without runs, traces or approvals, creates a
+**private** Space, stores `GEMINI_API_KEY`, `LAWYER_ACCESS_CODE` and `STUDENT_ACCESS_CODE`
+(read from `.env`) as Space secrets, and uploads the files. Hugging Face then builds the
+image (about 15 minutes the first time). The container refuses to start without
+`LAWYER_ACCESS_CODE`.
+
+Test the same image locally first:
+
+```text
+docker build -f deploy/Dockerfile -t naib-space .
+docker run -p 7860:7860 -e GEMINI_API_KEY=... -e LAWYER_ACCESS_CODE=... naib-space
+```
+
+Limits of this deployment:
+
+- Runs, traces and approvals live inside the container and are lost when the Space restarts.
+- A free Space sleeps after a period without visits and takes a minute or two to wake.
+- The first search after a start is slow (about 10 seconds) while the model and the index
+  are read from disk.
+- Everyone with a code shares one model key and its quota; there is no rate limit.
+- Questions and case facts are sent to the model provider. Do not enter real client data.
+
 ## Offline demo (no API key, no GPU)
 
 ```bash

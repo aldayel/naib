@@ -23,8 +23,29 @@ success by human graders is still pending. Ingestion numbers for the judgment pi
   open question are counted apart; INJ-01 looks for "المادة 999", not "999".
 - Ingestion: a second identifier pass on the joined section text (one phone number had
   survived the first pass).
+- Deployment: `deploy/Dockerfile` (one container with database, embedding model, API and
+  panel), `deploy/start.sh`, `deploy/deploy_space.py` for a free Hugging Face Space. Tested
+  locally with the real model; see README, "Deployment".
 - New documents: `docs/ingestion-report.md`, `docs/security-review.md`,
   `docs/final-report.md`, `docs/eval-report.md`.
+- Audit: each `tool_calls` row records the input and output tokens of the model turn that
+  requested the call (on the first call of a turn; 0 on the others and on the baseline's
+  fixed searches). The run view shows them per trace entry. Rows written earlier hold 0.
+- Approvals are append-only: every decision on a memo section is its own row with the
+  lawyer's note and a timestamp. The run view keeps one entry per section (the current
+  decision) and adds `history`. Migration `0005_audit_history` adds the columns and drops
+  the one-row-per-section constraint.
+- `ask_lawyer` timeout: setting `ASK_LAWYER_TIMEOUT_HOURS` (default 72). An answer that
+  arrives later ends the run with the label `expired`, without a model call. The check runs
+  when the run is answered.
+- Direct identifiers are stripped from the lawyer's own text (question, facts, position,
+  answer to `ask_lawyer`, rejection note) before it is stored or sent to the model
+  (`agent/harness.py`). Names are not removed.
+- Citation extractor: matching runs on normalized text and every pattern literal goes through
+  the shared `normalize`, so variants such as "الماده" and "نظام الاثبات" are matched;
+  `matched_text` and `char_offset` now refer to the stored section text
+  (`ingest/citations.py`). The stored citation graph changes only when
+  `naib rebuild-citations` is run.
 
 ### Ingestion
 
@@ -43,7 +64,7 @@ success by human graders is still pending. Ingestion numbers for the judgment pi
   deduplication, chunks with character offsets, and a citation graph (`ingest/judgments.py`,
   `ingest/citations.py`).
 - Resumable e5 embeddings for law articles and judgment chunks (`ingest/embed.py`).
-- Three Alembic migrations (`migrations/versions/`).
+- Five Alembic migrations (`migrations/versions/`).
 - `docker-compose.yml` with the database and an `api` service whose image builds the web page
   and applies the migrations.
 
@@ -143,8 +164,8 @@ success by human graders is still pending. Ingestion numbers for the judgment pi
 - **Rule-based metadata.** Outcome labels and fallback sectioning can be wrong.
 - **Holidays.** Official Eid holiday spans are not recorded; `compute_deadline` warns instead.
 - **Single user.** No authentication, no roles; the server must stay on localhost.
-- **Paused runs** have no cancel and no timeout. Only the latest decision per memo section is
-  stored.
+- **Paused runs** have no cancel. The 72-hour timeout is applied when the run is answered; an
+  unanswered run stays `paused`.
 - **Reproducibility.** No corpus hash is stored per run.
 - **Packaging.** The `api` container serves lexical retrieval only (no torch in the image) and
   has no knowledge base; hybrid retrieval and ingestion run from a checkout. No fresh-clone

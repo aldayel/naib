@@ -490,8 +490,11 @@ registry; its schema is generated per use case from `agent/schemas.py`.
 
 Run input per use case: UC-1 `{"question": ...}`; UC-2 `{"facts": ...}`; UC-3
 `{"brief_run_id": <completed UC-2 run>, "position": ...}`. Text input is limited to 20,000
-characters. There is no authentication: the API is meant for one local user and binds to
-127.0.0.1 by default (`naib serve`).
+characters. By default there is no authentication: the API is meant for one local user and
+binds to 127.0.0.1 by default (`naib serve`). When `LAWYER_ACCESS_CODE` or
+`STUDENT_ACCESS_CODE` is set, every `/api/*` route needs `Authorization: Bearer <code>`
+(`api/auth.py`; the events route also takes `?access=`), `GET /api/session` returns the role,
+and a student code gets 403 on a UC-3 run, on approval and on export.
 
 The event bus is an in-memory dictionary in the API process. The durable record is the
 `tool_calls` table; events only make the trace appear while the run is going.
@@ -588,7 +591,7 @@ on the host. The image build was not exercised while this document was written.
 
 | Gap | Where |
 |---|---|
-| No authentication or roles; one local user | `api/` |
+| Access control is two shared codes (lawyer, student), off by default; no per-user accounts, no rate limiting | `api/auth.py` |
 | No cancel or timeout for a paused run | `agent/harness.py` |
 | Only the latest decision per memo section is stored; the rejection note is passed to the model but not stored in `approvals` | `agent/harness.py::decide` |
 | No corpus hash per run | `store/models.py::Run` |

@@ -102,8 +102,8 @@ method is rule-based by design (ADR-009): no model is used, so it can be explain
 
 | | Count |
 |---|---|
-| Edges (judgment → law article) | 5,966 |
-| Judgments with at least one edge | 3,156 of 4,999 (63.1%) |
+| Edges (judgment → law article) | 6,055 |
+| Judgments with at least one edge | 3,176 of 4,999 (63.5%) |
 | Edges without an article number | 0 |
 
 Most cited:
@@ -129,9 +129,11 @@ Precision checks, both read by the AI and not by a person:
 - Sample of 50 edges after the fix (`setseed(0.485)`): the article number agrees with the
   matched text in 50 of 50. The law name was **not** re-read in context for this sample.
 
-Recall was not measured. 36.9% of judgments have no edge; some cite no article, others cite
-in a wording the regexes miss (the inherited regexes in `ingest/citations.py` do not use
-the shared normalizer, so spellings such as "الماده" are missed).
+Recall was not measured. 36.5% of judgments have no edge; some cite no article, others cite
+in a wording the regexes miss. The counts above are from the rebuild after the regexes were
+moved onto the shared normalizer (spellings such as "الماده" are now matched): 5,966 edges
+before, 6,055 after. The "most cited" table and the two precision samples were taken before
+that rebuild.
 
 ## 6. Tool latency on the full pilot store
 
