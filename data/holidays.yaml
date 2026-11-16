@@ -1,0 +1,28 @@
+# Official non-working days used by compute_deadline. Versioned data, not code.
+#
+# What is recorded here is only what is fixed by rule:
+#   - the weekly rest days (Friday, Saturday; the work week is Sunday to Thursday);
+#   - the two fixed-date national days;
+#   - the day of each Eid and the day of Arafah in the Umm al-Qura calendar.
+#
+# What is NOT recorded: the full official Eid holiday spans. They are announced for each
+# year and are longer than the single day listed below. No span has been entered and
+# verified by the team yet, so `announced_spans` is empty and compute_deadline adds a
+# warning whenever a computed period touches an Eid in a year without an announced span.
+# Add a year here only from an official announcement, with its source.
+version: 1
+updated: "2026-11-16"
+source: >-
+  Weekly rest days and national days: Saudi public-sector practice (National Day, 23
+  September; Founding Day, 22 February, observed from 2022). Eid days: Umm al-Qura
+  calendar as implemented by the hijridate library.
+weekend: [friday, saturday]
+fixed_gregorian:
+  - {name: "اليوم الوطني", month: 9, day: 23, from_year: 2005}
+  - {name: "يوم التأسيس", month: 2, day: 22, from_year: 2022}
+fixed_hijri:
+  - {name: "عيد الفطر", month: 10, day: 1}
+  - {name: "يوم عرفة", month: 12, day: 9}
+  - {name: "عيد الأضحى", month: 12, day: 10}
+# hijri_year: [{name, start: "YYYY-MM-DD" (Gregorian), end: "YYYY-MM-DD", source}]
+announced_spans: {}

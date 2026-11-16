@@ -1,0 +1,680 @@
+{
+  "version": "tools.v1",
+  "generated_by": "scripts/generate_tool_schemas.py",
+  "tools": [
+    {
+      "name": "search_law",
+      "description": "Searches Saudi commercial-law articles and returns the best matching article snippets.\nUse when: you need to find which law and article govern a question. Do not use when: you already know the law and article number; use get_article instead.\nArguments: query — Arabic search words, e.g. \"مدة تقادم دعوى الشيك\"; law — optional law name to search inside, e.g. \"نظام الأوراق التجارية\" (aliases accepted); include_superseded — set true only when the facts predate the current law; k — number of results (1-10).\nReturns: results[] with source_id, law_name, article_number, status (in_force | superseded), text (a snippet inside <source> tags); at most 10 items, each snippet truncated to 700 characters.\nErrors: law_not_found (returns close law names; retry with one of them), no_results (rephrase the query with the legal term).",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "description": "Arabic search words.",
+            "maxLength": 500,
+            "minLength": 2,
+            "title": "Query",
+            "type": "string"
+          },
+          "law": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional law name or alias.",
+            "title": "Law"
+          },
+          "include_superseded": {
+            "default": false,
+            "description": "Also search repealed laws.",
+            "title": "Include Superseded",
+            "type": "boolean"
+          },
+          "k": {
+            "default": 8,
+            "description": "Number of results.",
+            "maximum": 10,
+            "minimum": 1,
+            "title": "K",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_article",
+      "description": "Returns the exact text of one article of a Saudi law, for quoting.\nUse when: you need the wording of an article you found via search_law or saw cited in a judgment. Do not use when: you do not know the article number; use search_law instead.\nArguments: law — the law's name as written in Arabic, e.g. \"نظام الشركات\"; aliases such as \"نظام المرافعات\" are accepted. number — the article number as an integer, e.g. 67.\nReturns: results[] (one item per stored part of that article, e.g. the law text and its regulation) with source_id, law_name, article_number, status (in_force | superseded), text inside <source> tags, truncated to 5000 characters.\nErrors: article_not_found (returns nearby article numbers), law_not_found (returns close law names). Retry with a suggestion; do not guess the text.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "law": {
+            "description": "Law name or alias in Arabic.",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Law",
+            "type": "string"
+          },
+          "number": {
+            "description": "Article number as an integer.",
+            "maximum": 2000,
+            "minimum": 1,
+            "title": "Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "law",
+          "number"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "search_judgments",
+      "description": "Searches commercial-court judgments and returns matching passages with case metadata.\nUse when: you need how courts ruled on similar facts or a legal issue. Do not use when: you want judgments that cite one specific article; use judgments_citing instead.\nArguments: query — Arabic description of the facts or issue, e.g. \"فسخ عقد توريد لعدم السداد\"; court — optional city or court name, e.g. \"الرياض\"; year_from / year_to — optional Hijri years, e.g. 1443; section — optional: facts | reasons | ruling | summary; k — number of results (1-10).\nReturns: results[] with source_id, case_number, year_ah, court, outcome (accepted | rejected | partial | dismissed_jurisdiction | other | unknown), section, text (a passage inside <source> tags); at most 10 items, each truncated to 700 characters. Party names are pseudonyms.\nErrors: no_results (broaden the query or remove filters).",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "description": "Arabic facts or issue.",
+            "maxLength": 500,
+            "minLength": 2,
+            "title": "Query",
+            "type": "string"
+          },
+          "court": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "City or court name filter.",
+            "title": "Court"
+          },
+          "year_from": {
+            "anyOf": [
+              {
+                "maximum": 1500,
+                "minimum": 1400,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Hijri year.",
+            "title": "Year From"
+          },
+          "year_to": {
+            "anyOf": [
+              {
+                "maximum": 1500,
+                "minimum": 1400,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Hijri year.",
+            "title": "Year To"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "enum": [
+                  "summary",
+                  "facts",
+                  "reasons",
+                  "ruling"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Restrict to one judgment section.",
+            "title": "Section"
+          },
+          "k": {
+            "default": 8,
+            "description": "Number of results.",
+            "maximum": 10,
+            "minimum": 1,
+            "title": "K",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_judgment",
+      "description": "Returns one commercial-court judgment: metadata, the court summary and its sections.\nUse when: a search result looks relevant and you need its reasoning or ruling in full. Do not use when: you are still looking for relevant cases; use search_judgments.\nArguments: case_number — digits as shown in search results, e.g. \"4470124771\"; year — optional Hijri year when the number exists in several years; section — optional single section (summary | facts | reasons | ruling); offset — character offset for paging a long section (use next_offset from the previous call).\nReturns: case_number, year_ah, court, circuit, instance, outcome, and sections[] with source_id, section, text inside <source> tags (first 2500 characters from offset) and next_offset (null when the section is complete). Party names are pseudonyms.\nErrors: judgment_not_found, ambiguous_case_number (returns the years; call again with year), section_not_found (returns available sections).",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "case_number": {
+            "description": "Case number digits.",
+            "pattern": "^[0-9]{1,15}$",
+            "title": "Case Number",
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "maximum": 1500,
+                "minimum": 1400,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Hijri year.",
+            "title": "Year"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "enum": [
+                  "summary",
+                  "facts",
+                  "reasons",
+                  "ruling"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Return only this section.",
+            "title": "Section"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Character offset inside the section.",
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "case_number"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "judgments_citing",
+      "description": "Lists commercial-court judgments that cite a given article of a law, newest first.\nUse when: you have an article (from search_law or get_article) and want cases that applied it. Do not use when: you are searching by facts; use search_judgments.\nArguments: law — law name or alias in Arabic, e.g. \"نظام المحاكم التجارية\"; article — article number as an integer, e.g. 30; k — number of results (1-10).\nReturns: total (number of citing judgments in the corpus) and results[] with source_id, case_number, year_ah, court, outcome, section, matched_citation, and text: the passage around the citation inside <source> tags (about 600 characters).\nErrors: law_not_found (returns close law names), no_citing_judgments (the article is not cited in the corpus; this is not evidence that it is never applied).",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "law": {
+            "description": "Law name or alias in Arabic.",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Law",
+            "type": "string"
+          },
+          "article": {
+            "description": "Article number as an integer.",
+            "maximum": 2000,
+            "minimum": 1,
+            "title": "Article",
+            "type": "integer"
+          },
+          "k": {
+            "default": 10,
+            "description": "Number of results.",
+            "maximum": 10,
+            "minimum": 1,
+            "title": "K",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "law",
+          "article"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "compute_deadline",
+      "description": "Computes the last day of a legal period in both the Hijri (Umm al-Qura) and Gregorian calendars.\nUse when: any deadline or period must be stated, e.g. an appeal period counted from a judgment date. Do not use when: you only need to convert a date you will not add a period to (still allowed with period 0). Never do date arithmetic yourself.\nArguments: event_date — the starting event as YYYY-MM-DD, e.g. \"1444-03-14\"; calendar — \"hijri\" or \"gregorian\", the calendar of event_date and of month/year periods; period — a non-negative integer, e.g. 30; unit — \"days\" | \"months\" | \"years\"; business_days — true to count only working days (Sunday-Thursday, minus recorded holidays), valid with unit \"days\".\nReturns: due_date_hijri, due_date_gregorian, weekday_ar, rolled_forward (true when the last day fell on a rest day or holiday), steps[] (the arithmetic, in order), warnings[] (e.g. Eid holiday span not recorded for that year), convention.\nErrors: invalid_date (fix the format or the calendar), unsupported_combination (business_days needs unit days), out_of_range (Umm al-Qura data covers 1343-1500 AH).",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "event_date": {
+            "description": "Event date, YYYY-MM-DD.",
+            "maxLength": 20,
+            "title": "Event Date",
+            "type": "string"
+          },
+          "period": {
+            "description": "Length of the period.",
+            "maximum": 20000,
+            "minimum": 0,
+            "title": "Period",
+            "type": "integer"
+          },
+          "unit": {
+            "description": "Unit of the period.",
+            "enum": [
+              "days",
+              "months",
+              "years"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "calendar": {
+            "description": "Calendar of the date and unit.",
+            "enum": [
+              "hijri",
+              "gregorian"
+            ],
+            "title": "Calendar",
+            "type": "string"
+          },
+          "business_days": {
+            "default": false,
+            "description": "Count only working days.",
+            "title": "Business Days",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "event_date",
+          "period",
+          "unit",
+          "calendar"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "ask_lawyer",
+      "description": "Pauses the task and asks the lawyer one short clarifying question.\nUse when: a fact that changes the answer is missing (a date, the company type, whether an arbitration clause exists). Do not use when: the answer can be looked up with another tool, or to ask for approval.\nArguments: question — one specific question in Arabic, e.g. \"ما تاريخ تبليغ الحكم الابتدائي؟\"; options — optional list of 2-5 short answer choices.\nReturns: the lawyer's answer as the tool result once the run is resumed.\nErrors: links_not_allowed (a question must not contain a URL; rewrite it without one).",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "description": "One question in Arabic.",
+            "maxLength": 400,
+            "minLength": 5,
+            "title": "Question",
+            "type": "string"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional short answer choices.",
+            "title": "Options"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "type": "object"
+      }
+    }
+  ],
+  "finish": {
+    "UC-1": {
+      "name": "finish",
+      "description": "Ends the task with the structured answer. Every claim needs at least one citation: the source_id of a source retrieved in this task and a short quote copied exactly from it. Citations are verified by software; unverifiable claims are removed.",
+      "parameters": {
+        "$defs": {
+          "Citation": {
+            "additionalProperties": false,
+            "properties": {
+              "source_id": {
+                "description": "The id on the <source id=\"...\"> tag you are quoting.",
+                "title": "Source Id",
+                "type": "string"
+              },
+              "quote": {
+                "description": "A short span copied exactly from that source.",
+                "title": "Quote",
+                "type": "string"
+              }
+            },
+            "required": [
+              "source_id",
+              "quote"
+            ],
+            "title": "Citation",
+            "type": "object"
+          },
+          "Claim": {
+            "additionalProperties": false,
+            "properties": {
+              "text_ar": {
+                "description": "One legal proposition, in formal Arabic.",
+                "title": "Text Ar",
+                "type": "string"
+              },
+              "citations": {
+                "items": {
+                  "$ref": "#/$defs/Citation"
+                },
+                "maxItems": 6,
+                "title": "Citations",
+                "type": "array"
+              }
+            },
+            "required": [
+              "text_ar"
+            ],
+            "title": "Claim",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UC-1: a grounded research answer.",
+        "properties": {
+          "answer_type": {
+            "enum": [
+              "answer",
+              "not_found",
+              "needs_clarification"
+            ],
+            "title": "Answer Type",
+            "type": "string"
+          },
+          "summary_ar": {
+            "description": "Direct answer in 1-3 sentences, or what was searched.",
+            "title": "Summary Ar",
+            "type": "string"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/$defs/Claim"
+            },
+            "maxItems": 12,
+            "title": "Claims",
+            "type": "array"
+          },
+          "open_questions_ar": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Open Questions Ar",
+            "type": "array"
+          }
+        },
+        "required": [
+          "answer_type",
+          "summary_ar"
+        ],
+        "type": "object"
+      }
+    },
+    "UC-2": {
+      "name": "finish",
+      "description": "Ends the task with the structured answer. Every claim needs at least one citation: the source_id of a source retrieved in this task and a short quote copied exactly from it. Citations are verified by software; unverifiable claims are removed.",
+      "parameters": {
+        "$defs": {
+          "BriefClaim": {
+            "additionalProperties": false,
+            "properties": {
+              "text_ar": {
+                "description": "One legal proposition, in formal Arabic.",
+                "title": "Text Ar",
+                "type": "string"
+              },
+              "citations": {
+                "items": {
+                  "$ref": "#/$defs/Citation"
+                },
+                "maxItems": 6,
+                "title": "Citations",
+                "type": "array"
+              },
+              "section": {
+                "description": "facts = الوقائع الجوهرية (from the lawyer, no citation needed); laws = الأنظمة والمواد المنطبقة; precedents = سوابق قضائية مشابهة; issues = المسائل القانونية الرئيسة; deadlines = المدد النظامية",
+                "enum": [
+                  "facts",
+                  "laws",
+                  "precedents",
+                  "issues",
+                  "deadlines"
+                ],
+                "title": "Section",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text_ar",
+              "section"
+            ],
+            "title": "BriefClaim",
+            "type": "object"
+          },
+          "Citation": {
+            "additionalProperties": false,
+            "properties": {
+              "source_id": {
+                "description": "The id on the <source id=\"...\"> tag you are quoting.",
+                "title": "Source Id",
+                "type": "string"
+              },
+              "quote": {
+                "description": "A short span copied exactly from that source.",
+                "title": "Quote",
+                "type": "string"
+              }
+            },
+            "required": [
+              "source_id",
+              "quote"
+            ],
+            "title": "Citation",
+            "type": "object"
+          },
+          "Deadline": {
+            "additionalProperties": false,
+            "properties": {
+              "label_ar": {
+                "description": "What the deadline is for.",
+                "title": "Label Ar",
+                "type": "string"
+              },
+              "due_date_hijri": {
+                "description": "Copied from a compute_deadline result.",
+                "title": "Due Date Hijri",
+                "type": "string"
+              },
+              "due_date_gregorian": {
+                "description": "Copied from the same compute_deadline result.",
+                "title": "Due Date Gregorian",
+                "type": "string"
+              }
+            },
+            "required": [
+              "label_ar",
+              "due_date_hijri",
+              "due_date_gregorian"
+            ],
+            "title": "Deadline",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UC-2: a case-intake brief. Claims are grouped by ``section``.",
+        "properties": {
+          "answer_type": {
+            "enum": [
+              "answer",
+              "not_found",
+              "needs_clarification"
+            ],
+            "title": "Answer Type",
+            "type": "string"
+          },
+          "summary_ar": {
+            "title": "Summary Ar",
+            "type": "string"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/$defs/BriefClaim"
+            },
+            "maxItems": 24,
+            "title": "Claims",
+            "type": "array"
+          },
+          "deadlines": {
+            "items": {
+              "$ref": "#/$defs/Deadline"
+            },
+            "maxItems": 6,
+            "title": "Deadlines",
+            "type": "array"
+          },
+          "open_questions_ar": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Open Questions Ar",
+            "type": "array"
+          }
+        },
+        "required": [
+          "answer_type",
+          "summary_ar"
+        ],
+        "type": "object"
+      }
+    },
+    "UC-3": {
+      "name": "finish",
+      "description": "Ends the task with the structured answer. Every claim needs at least one citation: the source_id of a source retrieved in this task and a short quote copied exactly from it. Citations are verified by software; unverifiable claims are removed.",
+      "parameters": {
+        "$defs": {
+          "Citation": {
+            "additionalProperties": false,
+            "properties": {
+              "source_id": {
+                "description": "The id on the <source id=\"...\"> tag you are quoting.",
+                "title": "Source Id",
+                "type": "string"
+              },
+              "quote": {
+                "description": "A short span copied exactly from that source.",
+                "title": "Quote",
+                "type": "string"
+              }
+            },
+            "required": [
+              "source_id",
+              "quote"
+            ],
+            "title": "Citation",
+            "type": "object"
+          },
+          "Claim": {
+            "additionalProperties": false,
+            "properties": {
+              "text_ar": {
+                "description": "One legal proposition, in formal Arabic.",
+                "title": "Text Ar",
+                "type": "string"
+              },
+              "citations": {
+                "items": {
+                  "$ref": "#/$defs/Citation"
+                },
+                "maxItems": 6,
+                "title": "Citations",
+                "type": "array"
+              }
+            },
+            "required": [
+              "text_ar"
+            ],
+            "title": "Claim",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UC-3: ONE proposed memo section. Each claim is a paragraph with its citations.",
+        "properties": {
+          "answer_type": {
+            "enum": [
+              "answer",
+              "not_found",
+              "needs_clarification"
+            ],
+            "title": "Answer Type",
+            "type": "string"
+          },
+          "summary_ar": {
+            "description": "One sentence on what this section argues.",
+            "title": "Summary Ar",
+            "type": "string"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/$defs/Claim"
+            },
+            "maxItems": 10,
+            "title": "Claims",
+            "type": "array"
+          },
+          "open_questions_ar": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Open Questions Ar",
+            "type": "array"
+          }
+        },
+        "required": [
+          "answer_type",
+          "summary_ar"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}
