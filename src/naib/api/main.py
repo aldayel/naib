@@ -26,6 +26,11 @@ app = FastAPI(
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
+_startup = get_settings()
+_lawyer_code = _startup.lawyer_access_code
+if _startup.require_access_code and not (_lawyer_code and _lawyer_code.get_secret_value()):
+    raise RuntimeError("REQUIRE_ACCESS_CODE is set but LAWYER_ACCESS_CODE is empty")
+
 
 @app.get("/health")
 def health() -> dict[str, str]:

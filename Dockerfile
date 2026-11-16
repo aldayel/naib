@@ -23,4 +23,5 @@ COPY --from=ui /ui/dist ./ui/dist
 ENV EMBED_DEVICE=none
 EXPOSE 8000
 
-CMD ["sh", "-c", "alembic upgrade head && uvicorn naib.api.main:app --host 0.0.0.0 --port 8000"]
+# Hosts such as Render pass the port to listen on in PORT.
+CMD ["sh", "-c", "alembic upgrade head && uvicorn naib.api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

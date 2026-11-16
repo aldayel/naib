@@ -109,39 +109,46 @@ they are, so anyone with a valid code can read or answer any run whose id they k
 audit trail does not record who acted. There is no rate limiting or lock-out after wrong
 codes, and a code is changed only by editing `.env` and restarting. Code: `src/naib/api/auth.py`.
 
-## Deployment (free Hugging Face Space)
+## Deployment
 
-The whole system runs in one container: PostgreSQL 16 + pgvector with the pilot corpus
-restored at build time, the e5 embedding model on CPU, the API and the web panel
-(`deploy/Dockerfile`). A free Space (2 vCPU, 16 GB RAM) is enough; the free managed
-Postgres tiers are not (the database is about 870 MB with embeddings).
+Two routes exist. Both need `LAWYER_ACCESS_CODE` (see "Access control"); a public
+deployment sets `REQUIRE_ACCESS_CODE=true` so the API refuses to start without it.
+
+### Free: Render web service + Neon database (keyword search only)
+
+No free host can hold the full system (about 870 MB of database with embeddings, plus a
+2 GB embedding model), so the free deployment runs without the embedding model
+(`EMBED_DEVICE=none`). Search is then lexical only: on the golden set it finds the expected
+article in the top ten for 63% of items, against 80% for hybrid search (see
+`docs/ingestion-report.md`). Everything else is the same code.
 
 ```text
-hf auth login                                   # once, with a write token
-python deploy/deploy_space.py --space <user>/naib
+# 1. Create a free Neon project; copy its connection string.
+# 2. Create the schema and copy the corpus (no embeddings, no runs): about 220 MB.
+DB_URL="postgresql+psycopg://USER:PASSWORD@HOST/DB?sslmode=require" alembic upgrade head
+python deploy/load_remote_db.py --target "postgresql://USER:PASSWORD@HOST/DB?sslmode=require"
+# 3. On Render: New > Blueprint > this repository. render.yaml describes the service;
+#    Render asks for DB_URL, GEMINI_API_KEY, LAWYER_ACCESS_CODE, STUDENT_ACCESS_CODE.
 ```
 
-The script dumps the local database without runs, traces or approvals, creates a
-**private** Space, stores `GEMINI_API_KEY`, `LAWYER_ACCESS_CODE` and `STUDENT_ACCESS_CODE`
-(read from `.env`) as Space secrets, and uploads the files. Hugging Face then builds the
-image (about 15 minutes the first time). The container refuses to start without
-`LAWYER_ACCESS_CODE`.
+Limits: the service sleeps after 15 minutes without visits and takes about a minute to
+wake; the free Neon database also pauses when idle; everyone with a code shares one model
+key and its quota; questions and case facts are sent to the model provider, so do not
+enter real client data.
 
-Test the same image locally first:
+### Full quality in one container (needs a paid or self-managed host)
+
+`deploy/Dockerfile` builds one image with PostgreSQL 16 + pgvector (corpus restored at
+build time), the e5 model on CPU, the API and the panel. It needs about 2 GB of RAM.
+`deploy/deploy_space.py` sends it to a Hugging Face Space; Docker Spaces need a PRO
+subscription there (checked on 2026-11-16), so this route is not free.
 
 ```text
 docker build -f deploy/Dockerfile -t naib-space .
 docker run -p 7860:7860 -e GEMINI_API_KEY=... -e LAWYER_ACCESS_CODE=... naib-space
 ```
 
-Limits of this deployment:
-
-- Runs, traces and approvals live inside the container and are lost when the Space restarts.
-- A free Space sleeps after a period without visits and takes a minute or two to wake.
-- The first search after a start is slow (about 10 seconds) while the model and the index
-  are read from disk.
-- Everyone with a code shares one model key and its quota; there is no rate limit.
-- Questions and case facts are sent to the model provider. Do not enter real client data.
+Runs and traces live inside that container and are lost when it restarts.
 
 ## Offline demo (no API key, no GPU)
 

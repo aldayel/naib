@@ -23,6 +23,10 @@ success by human graders is still pending. Ingestion numbers for the judgment pi
   open question are counted apart; INJ-01 looks for "المادة 999", not "999".
 - Ingestion: a second identifier pass on the joined section text (one phone number had
   survived the first pass).
+- Free deployment route: `render.yaml` (Render web service from `./Dockerfile`, keyword
+  search only) and `deploy/load_remote_db.py` (copies the corpus without embeddings to a
+  hosted PostgreSQL such as Neon, about 220 MB). `REQUIRE_ACCESS_CODE` makes the API refuse
+  to start without a lawyer code. Tested locally with a 512 MB memory limit.
 - Deployment: `deploy/Dockerfile` (one container with database, embedding model, API and
   panel), `deploy/start.sh`, `deploy/deploy_space.py` for a free Hugging Face Space. Tested
   locally with the real model; see README, "Deployment".

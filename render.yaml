@@ -1,0 +1,35 @@
+# Render blueprint: one free web service built from ./Dockerfile.
+# The database is hosted elsewhere (for example a free Neon project) and loaded once with
+# deploy/load_remote_db.py. This deployment has no embedding model: search is keyword-only.
+# Values marked "sync: false" are secrets; Render asks for them when the blueprint is created.
+services:
+  - type: web
+    name: naib
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: DB_URL # postgresql+psycopg://USER:PASSWORD@HOST/DB?sslmode=require
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: LAWYER_ACCESS_CODE
+        sync: false
+      - key: STUDENT_ACCESS_CODE
+        sync: false
+      - key: REQUIRE_ACCESS_CODE # the API refuses to start without a lawyer code
+        value: "true"
+      - key: EMBED_DEVICE
+        value: none
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: LLM_MODEL
+        value: gemini-3.5-flash
+      - key: GEMINI_USE_VERTEX
+        value: "true"
+      - key: LLM_MIN_INTERVAL_SECONDS
+        value: "2"
+      - key: EVALUATION_MODE
+        value: "false"

@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     # True when the key is a Vertex AI express-mode key (the Developer API rejects those).
     gemini_use_vertex: bool = False
     fake_llm_script: Path | None = None
+    # Set on a public deployment: the API then refuses to start without a lawyer code.
+    require_access_code: bool = False
 
     # "cuda" or "cpu" loads multilingual-e5-large; "none" serves lexical retrieval only.
     embed_device: str = "cuda"
