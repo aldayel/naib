@@ -1,0 +1,157 @@
+// TypeScript shapes of the backend JSON. They mirror src/naib/api/routes/runs.py,
+// src/naib/agent/schemas.py and src/naib/tools/base.py; keep them in step with those files.
+
+export type UseCase = "UC-1" | "UC-2" | "UC-3";
+export type Mode = "agent" | "baseline";
+export type RunStatus = "running" | "paused" | "completed" | "awaiting_approval" | "failed";
+
+export interface Config {
+  evaluation_mode: boolean;
+  provider: string;
+  model: string;
+  tool_call_budget: number;
+}
+
+/** A citable source (a law article or a judgment section). */
+export interface SourceRef {
+  source_id: string;
+  source_type: "law" | "judgment";
+  law_name: string | null;
+  article_number: number | null;
+  status: string | null;
+  case_number: string | null;
+  year_ah: string | null;
+  section: string | null;
+  court: string | null;
+  outcome: string | null;
+}
+
+/** A verified quote. start/end are character positions of the quote in the source text. */
+export interface Citation {
+  source: SourceRef;
+  quote: string;
+  start: number | null;
+  end: number | null;
+}
+
+export interface Claim {
+  text_ar: string;
+  section: string | null;
+  citations: Citation[];
+  uncited_reason: string | null;
+}
+
+export interface Deadline {
+  label_ar: string;
+  due_date_hijri: string;
+  due_date_gregorian: string;
+}
+
+export interface UnsupportedClaim {
+  text_ar: string;
+  reasons: string[];
+}
+
+/** The only answer shape that leaves the harness: every claim here passed the gate. */
+export interface VerifiedAnswer {
+  answer_type: string;
+  label: string | null;
+  summary_ar: string;
+  claims: Claim[];
+  deadlines: Deadline[];
+  open_questions_ar: string[];
+  unsupported: UnsupportedClaim[];
+  disclaimer: string;
+}
+
+export interface MemoSection {
+  key: string;
+  title: string;
+  status: "pending" | "proposed" | "approved";
+  answer: VerifiedAnswer | null;
+  edited_text: string | null;
+}
+
+export interface Memo {
+  current: number;
+  sections: MemoSection[];
+}
+
+export interface GateFailure {
+  claim: number | null;
+  text_ar: string;
+  reasons: string[];
+}
+
+export interface GateReport {
+  claims_checked: number;
+  claims_passed: number;
+  claims_dropped: number;
+  citations_checked: number;
+  citations_passed: number;
+  failures: GateFailure[];
+}
+
+/** One tool call, as shown in the trace. Live events carry no "result" body. */
+export interface ToolCall {
+  seq: number;
+  tool: string;
+  args: Record<string, unknown>;
+  result_count: number | null;
+  error: string | null;
+  latency_ms: number | null;
+}
+
+export interface PendingQuestion {
+  question: string;
+  options?: string[] | null;
+}
+
+export interface RunMeta {
+  provider: string | null;
+  model: string | null;
+  llm_calls: number | null;
+  tokens_in: number | null;
+  tokens_out: number | null;
+  tool_calls: number;
+  latency_ms: number | null;
+}
+
+/** GET /api/runs/{id}. "result" is a VerifiedAnswer for UC-1/UC-2 and {memo} for UC-3. */
+export interface RunView {
+  id: string;
+  use_case: UseCase;
+  mode: Mode;
+  status: RunStatus;
+  result: VerifiedAnswer | { memo: Memo } | null;
+  gate_report: { first_pass: GateReport; final: GateReport } | null;
+  pending_question: PendingQuestion | null;
+  error: string | null;
+  trace: ToolCall[];
+  meta: RunMeta;
+}
+
+/** One Server-Sent Event of a run. Only the fields the UI reads are listed. */
+export interface RunEvent {
+  type: "run_started" | "resumed" | "tool_call" | "gate" | "paused" | "completed" | "awaiting_approval" | "failed";
+  seq?: number;
+  tool?: string;
+  args?: Record<string, unknown>;
+  result_count?: number | null;
+  error?: string | null;
+  latency_ms?: number | null;
+  report?: GateReport;
+}
+
+export interface SourceText {
+  source: SourceRef;
+  text: string;
+}
+
+export type Decision = "approved" | "edited" | "rejected";
+
+/** A citation the lawyer clicked, with the run it belongs to (sources are per run). */
+export interface OpenCitation {
+  runId: string;
+  citation: Citation;
+}
