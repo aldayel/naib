@@ -1,0 +1,1071 @@
+version: 0
+generated: '2026-11-16'
+corpus:
+  pilot_size: 5000
+  seed: 485
+  source: knowledge-base/manifests/judgments_pilot_manifest.csv
+  sample_size: 50
+items:
+- id: P4-001
+  sample: 1
+  file: حكم المحكمة التجارية في القضية رقم 2902 لعام 1443هـ __drive-18Rq2kPfxMA1cW0gauIYaBG3tDJzz3rWG.pdf
+  case_number: '2902'
+  year_ah: '1443'
+  court: دائرة الاستئناف الأولى
+  city: جدة
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1442/10/14
+  citations: []
+- id: P4-002
+  sample: 2
+  file: حكم المحكمة التجارية في القضية رقم 439056142 لعام 1443هـ __drive-1yWVbreUCN8E25tbrtJo18uIBMy6Q_fxF.pdf
+  case_number: '439056142'
+  year_ah: '1443'
+  court: الدائرة التجارية الثالثة
+  city: المدينة المنورة
+  sections:
+    facts: fallback
+    reasons: fallback
+    ruling: fallback
+  dates:
+  - 1443/06/01
+  - 1434/11/29
+  - 2013/10/05
+  - 2013/11/11
+  - 1443/05/18
+  - 2013/02/16
+  - 2014/06/12
+  - 2014/02/25
+  - 2014/02/12
+  - 2014/01/13
+  - 1444/01/24
+  - 1444/02/11
+  citations:
+  - article: '16'
+    law: نظام المحاكم التجارية
+  - article: '30'
+    law: نظام المحاكم التجارية
+  - article: '200'
+    law: نظام المرافعات
+- id: P4-003
+  sample: 3
+  file: حكم المحكمة التجارية في القضية رقم 439143635 لعام 1443هـ.pdf
+  case_number: '439143635'
+  year_ah: '1443'
+  court: المحكمة التجارية
+  city: جدة
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1442/04/30
+  - 2020/12/15
+  - 1443/11/15
+  - 1443/10/16
+  - 1443/08/26
+  - 1442/05/01
+  citations:
+  - article: '90'
+    law: اللائحة التنفيذية للمحاكم التجارية
+  - article: '30'
+    law: نظام المحكمة التجارية
+- id: P4-004
+  sample: 4
+  file: حكم المحكمة التجارية في القضية رقم 439161959 لعام 1443هـ.pdf
+  case_number: '439161959'
+  year_ah: '1443'
+  court: الدائرة التجارية التاسعة والعشرون
+  city: الرياض
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 2020/11/05
+  - 2020/01/01
+  - 2020/08/31
+  - 1444/07/04
+  - 1444/02/24
+  - 1444/05/28
+  - 1444/05/03
+  - 1444/04/21
+  - 1443/11/01
+  - 1443/09/13
+  - 2022/06/06
+  - 1444/01/11
+  - 1444/01/06
+  - 1443/11/07
+  - 2011/09/17
+  - 2008/07/01
+  citations:
+  - article: '40'
+    law: نظام الإثبات
+  - article: '44'
+    law: نظام الإثبات
+  - article: '90'
+    law: نظام المحاكم التجارية
+- id: P4-005
+  sample: 5
+  file: حكم المحكمة التجارية في القضية رقم 439173498 لعام 1443هـ __drive-1IJ7ZaXnbk_YDqALvCK_Jk5Oc_XM4qGW9.pdf
+  case_number: '439173498'
+  year_ah: '1443'
+  court: الدائرة التجارية السابعة
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1442/2/13
+  - 2020/9/30
+  - 2020/11/30
+  - 1443/9/11
+  - 1441/8/15
+  - 1441/10/25
+  - 1439/3/25
+  citations:
+  - article: '30'
+    law: نظام المحاكم التجارية
+  - article: '78'
+    law: نظام المحاكم التجارية
+  - article: '10'
+    law: نظام المحاكم التجارية
+- id: P4-006
+  sample: 6
+  file: حكم المحكمة التجارية في القضية رقم 439187492 لعام 1443هـ __drive-1LVgVT61nPvVMJADrJZIyH5H6IcXtpNjX.pdf
+  case_number: '439187492'
+  year_ah: '1443'
+  court: المحكمة التجارية
+  city: null
+  sections:
+    facts: fallback
+    reasons: fallback
+    ruling: fallback
+  dates:
+  - 1439/12/17
+  - 2018/08/28
+  - 1442/10/26
+  - 2022/03/20
+  - 2022/03/29
+  - 1416/02/21
+  citations:
+  - article: '213'
+    law: نظام الشركات
+  - article: '30'
+    law: نظام المحاكم التجارية
+  - article: '2'
+    law: نظام الشركات
+  - article: '167'
+    law: نظام الشركات
+  - article: '175'
+    law: نظام الشركات
+- id: P4-007
+  sample: 7
+  file: حكم المحكمة التجارية في القضية رقم 439195113 لعام 1443هـ __drive-10LFfbYSnrwT6MLZc49ry0clTOQ6VcUOe.pdf
+  case_number: '439195113'
+  year_ah: '1443'
+  court: الدائرة التجارية الخامسة عشر
+  city: الرياض
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1443/08/19
+  - 1443/08/25
+  citations:
+  - article: '90'
+    law: اللائحة التنفيذية لنظام المحاكم التجارية
+  - article: '30'
+    law: نظام المحاكم التجارية
+  - article: '244'
+    law: اللائحة التنفيذية لنظام المحاكم التجارية
+  - article: '59'
+    law: اللائحة التنفيذية لنظام المحاكم التجارية
+- id: P4-008
+  sample: 8
+  file: حكم المحكمة التجارية في القضية رقم 439200057 لعام 1443هـ.pdf
+  case_number: '439200057'
+  year_ah: '1443'
+  court: الدائرة التجارية الأولى
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 2017/9/24
+  - 1434/3/23
+  - 2022/08/24
+  citations: []
+- id: P4-009
+  sample: 9
+  file: حكم المحكمة التجارية في القضية رقم 439202491 لعام 1443 هـ.pdf
+  case_number: '439202491'
+  year_ah: '1443'
+  court: الدائرة التجارية السابعة عشر
+  city: جدة
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: fallback
+  dates:
+  - 1436/03/10
+  - 2015/01/01
+  citations: []
+- id: P4-010
+  sample: 10
+  file: حكم المحكمة التجارية في القضية رقم 439305255 لعام 1443هـ __drive-17I9_i1S2penYKjw7uuO0Nym6s1ZqFYU0.pdf
+  case_number: '439305255'
+  year_ah: '1443'
+  court: الدائرة التجارية العاشرة
+  city: الرياض
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1443/3/24
+  - 1443/11/1
+  - 1435/1/22
+  - 1350/1/1
+  - 1441/08/15
+  citations:
+  - article: '31'
+    law: نظام المرافعات الشرعية
+  - article: '15'
+    law: نظام المحكمة التجارية
+- id: P4-011
+  sample: 11
+  file: حكم المحكمة التجارية في القضية رقم 439333069 لعام 1443هـ.pdf
+  case_number: '439333069'
+  year_ah: '1443'
+  court: المحكمة التجارية
+  city: الدمام
+  sections:
+    facts: fallback
+    reasons: fallback
+    ruling: fallback
+  dates:
+  - 2015/06/07
+  - 1444/07/07
+  - 1444/06/18
+  - 1444/04/26
+  - 1444/03/03
+  - 1444/01/11
+  - 1443/10/16
+  citations: []
+- id: P4-012
+  sample: 12
+  file: حكم المحكمة التجارية في القضية رقم 439351298 لعام 1443هـ.pdf
+  case_number: '439351298'
+  year_ah: '1443'
+  court: المحكمة التجارية
+  city: الرياض
+  sections:
+    facts: fallback
+    reasons: fallback
+    ruling: fallback
+  dates:
+  - 1443/07/05
+  - 1444/01/09
+  - 1444/01/03
+  - 1444/03/02
+  - 1444/01/26
+  citations: []
+- id: P4-013
+  sample: 13
+  file: حكم المحكمة التجارية في القضية رقم 439357111 لعام 1443هـ __drive-1guy0-fFoemhMqk-83qmbKRt3Ylf7QG-O.pdf
+  case_number: '439357111'
+  year_ah: '1443'
+  court: الدائرة التجارية الثالثة والعشرون
+  city: الرياض
+  sections:
+    facts: fallback
+    reasons: fallback
+    ruling: fallback
+  dates:
+  - 1444/1/17
+  - 1443/04/25
+  - 2021/11/30
+  - 1443/07/27
+  - 2022/02/28
+  - 2019/12/29
+  - 1441/05/3
+  - 2022/12/1
+  - 2022/10/1
+  - 2022/11/1
+  - 2022/9/1
+  citations: []
+- id: P4-014
+  sample: 14
+  file: حكم المحكمة التجارية في القضية رقم 439389101 لعام 1443هـ.pdf
+  case_number: '439389101'
+  year_ah: '1443'
+  court: المحكمة التجارية
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1444/03/16
+  - 1444/03/24
+  - 1440/7/1
+  - 2021/12/31
+  citations:
+  - article: 2/29
+    law: نظام الإثبات
+  - article: 1/78
+    law: نظام المحاكم التجارية
+- id: P4-015
+  sample: 15
+  file: حكم المحكمة التجارية في القضية رقم 439392309 لعام 1443هـ.pdf
+  case_number: '439392309'
+  year_ah: '1443'
+  court: الدائرة التجارية العاشرة
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1443/8/7
+  - 1442/10/8
+  - 1443/11/6
+  - 1443/11/10
+  - 1439/7/22
+  - 1442/1/19
+  citations: []
+- id: P4-016
+  sample: 16
+  file: حكم المحكمة التجارية في القضية رقم 439463377 لعام 1443هـ.pdf
+  case_number: '439463377'
+  year_ah: '1443'
+  court: الدائرة التجارية العاشرة
+  city: جدة
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 2017/11/20
+  citations: []
+- id: P4-017
+  sample: 17
+  file: حكم المحكمة التجارية في القضية رقم 439519347 لعام 1443هـ __drive-11BLsNQcgXHFPEKxN2LrmLlibtMMRIIZ6.pdf
+  case_number: '439519347'
+  year_ah: '1443'
+  court: الدائرة التجارية الثالثة
+  city: المدينة المنورة
+  sections:
+    facts: fallback
+    reasons: fallback
+    ruling: fallback
+  dates:
+  - 1441/11/7
+  - 2020/06/28
+  - 1440/09/14
+  - 2019/05/19
+  - 1440/08/18
+  - 2019/04/23
+  - 1440/08/15
+  - 2019/04/20
+  - 1444/01/11
+  citations: []
+- id: P4-018
+  sample: 18
+  file: حكم المحكمة التجارية في القضية رقم 439537485 لعام 1443هـ __drive-1GWK8obs30TznZYGeT-nN8uEh6f_RLgUy.pdf
+  case_number: '439537485'
+  year_ah: '1443'
+  court: الدائرة التجارية السادسة عشر
+  city: الرياض
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 2013/08/20
+  - 2021/05/06
+  - 1444/03/07
+  - 1444/01/27
+  - 1443/5/26
+  - 1442/9/24
+  - 1441/8/14
+  - 2013/8/20
+  - 2021/7/15
+  - 2021/5/6
+  citations: []
+- id: P4-019
+  sample: 19
+  file: حكم المحكمة التجارية في القضية رقم 439552890 لعام 1443هـ.pdf
+  case_number: '439552890'
+  year_ah: '1443'
+  court: المحكمة التجارية
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 2019/12/31
+  - 1444/02/02
+  - 1439/4/21
+  - 1439/3/25
+  citations: []
+- id: P4-020
+  sample: 20
+  file: حكم المحكمة التجارية في القضية رقم 439557842 لعام 1443هـ.pdf
+  case_number: '439557842'
+  year_ah: '1443'
+  court: الدائرة التجارية الخامسة
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1443/7/20
+  - 1440/10/28
+  - 1444/1/4
+  - 2020/2/27
+  - 2020/2/29
+  - 2020/1/13
+  - 2020/2/22
+  - 2019/12/17
+  - 2019/10/27
+  - 2019/8/31
+  citations: []
+- id: P4-021
+  sample: 21
+  file: حكم المحكمة التجارية في القضية رقم 4430238710 لعام 1443هـ.pdf
+  case_number: '4430238710'
+  year_ah: '1443'
+  court: دائرة الاستئناف الخامسة
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1433/5/24
+  - 1441/08/15
+  - 1443/08/02
+  - 1444/04/06
+  - 1444/1/22
+  - 1444/03/21
+  citations:
+  - article: '15'
+    law: نظام التحكيم
+  - article: '8'
+    law: نظام التحكيم
+- id: P4-022
+  sample: 22
+  file: حكم المحكمة التجارية في القضية رقم 715 لعام 1443هـ.pdf
+  case_number: '715'
+  year_ah: '1443'
+  court: الدائرة التجارية الثانية
+  city: الدمام
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1442/3/4
+  - 1442/2/19
+  - 1442/1/28
+  citations:
+  - article: '42'
+    law: نظام المحاكم التجارية
+- id: P4-023
+  sample: 23
+  file: حكم المحكمة التجارية في القضية رقم 4470018596 لعام 1444هـ __drive-1G2YmhpwnrGkXl_A9RCFXhc23dks87zBW.pdf
+  case_number: '4470018596'
+  year_ah: '1444'
+  court: المحكمة التجارية
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1443/04/26
+  - 2021/12/01
+  - 1443/05/16
+  - 2021/12/20
+  - 2021/12/30
+  - 1443/05/26
+  - 1444/03/09
+  - 1444/02/11
+  citations: []
+- id: P4-024
+  sample: 24
+  file: حكم المحكمة التجارية في القضية رقم 4470061578 لعام 1444هـ __drive-1YnF4dCIwr06HUfFX5ZZ2XBjcWYrf-opa.pdf
+  case_number: '4470061578'
+  year_ah: '1444'
+  court: الدائرة التجارية السادسة عشر
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 2022/12/26
+  citations: []
+- id: P4-025
+  sample: 25
+  file: حكم المحكمة التجارية في القضية رقم 4470091558 لعام 1444هـ.pdf
+  case_number: '4470091558'
+  year_ah: '1444'
+  court: المحكمة التجارية
+  city: الرياض
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1444/03/01
+  - 1439/05/15
+  - 2018/02/01
+  - 1439/03/25
+  citations: []
+- id: P4-026
+  sample: 26
+  file: حكم المحكمة التجارية في القضية رقم 4470106159 لعام 1444هـ __drive-14nu3f2_d4tvS6Q1hGWBhMZB73x4qG9gB.pdf
+  case_number: '4470106159'
+  year_ah: '1444'
+  court: المحكمة التجارية
+  city: الرياض
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1443/01/20
+  - 2021/08/28
+  - 2021/12/02
+  - 1443/04/27
+  - 1443/01/2
+  - 1444/04/15
+  - 1441/10/26
+  citations:
+  - article: '58'
+    law: اللائحة التنفيذية لنظام المحاكم التجارية
+- id: P4-027
+  sample: 27
+  file: حكم المحكمة التجارية في القضية رقم 4470106388 لعام 1444هـ __drive-1OhQUDNj8wFIJsnCMrIImbzdszrH9kuHT.pdf
+  case_number: '4470106388'
+  year_ah: '1444'
+  court: الدائرة التجارية الثالثة عشر
+  city: جدة
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1443/07/15
+  - 1443/11/03
+  - 1444/03/22
+  citations:
+  - article: 30/1
+    law: نظام المحاكم التجارية
+- id: P4-028
+  sample: 28
+  file: حكم المحكمة التجارية في القضية رقم 4470122396 لعام 1444هـ.pdf
+  case_number: '4470122396'
+  year_ah: '1444'
+  court: الدائرة التجارية الثانية عشرة
+  city: الدمام
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1442/10/25
+  - 2021/06/06
+  - 1444/04/06
+  - 2023/7/1
+  - 2023/5/1
+  - 2023/6/1
+  - 2023/3/1
+  - 2023/4/1
+  - 2023/2/1
+  - 2023/1/1
+  - 1444/05/25
+  citations: []
+- id: P4-029
+  sample: 29
+  file: حكم المحكمة التجارية في القضية رقم 4470124771 لعام 1444هـ __drive-1S9cpwRXf5CxO4v_aNY7Fu7g4nMvXo_tg.pdf
+  case_number: '4470124771'
+  year_ah: '1444'
+  court: المحكمة التجارية
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1444/03/14
+  - 2021/10/3
+  citations: []
+- id: P4-030
+  sample: 30
+  file: حكم المحكمة التجارية في القضية رقم 4470196536 لعام 1444هـ __drive-1LAx1LRWv2P__oIURkbXYrLRMiyxUN-Hl.pdf
+  case_number: '4470196536'
+  year_ah: '1444'
+  court: الدائرة التجارية الثانية
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1443/07/6
+  - 2022/02/07
+  - 1443/7/14
+  - 1440/1/1
+  citations:
+  - article: '81'
+    law: اللائحة التنفيذية لنظام المحاكم التجارية
+- id: P4-031
+  sample: 31
+  file: حكم المحكمة التجارية في القضية رقم 4470266479 لعام 1444هـ.pdf
+  case_number: '4470266479'
+  year_ah: '1444'
+  court: دائرة الاستئناف الأولى
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1443/11/12
+  - 1443/11/22
+  citations:
+  - article: 51/2
+    law: نظام التحكيم
+- id: P4-032
+  sample: 32
+  file: حكم المحكمة التجارية في القضية رقم 4470321692 لعام 1444هـ __drive-1AGIVxlX3UubgPlTE6o2H7mkkLJ77Ydj2.pdf
+  case_number: '4470321692'
+  year_ah: '1444'
+  court: الدائرة التجارية السادسة
+  city: جدة
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1442/12/24
+  - 1444/07/02
+  - 1444/05/12
+  citations: []
+- id: P4-033
+  sample: 33
+  file: حكم المحكمة التجارية في القضية رقم 4470416409 لعام 1444هـ.pdf
+  case_number: '4470416409'
+  year_ah: '1444'
+  court: دائرة الاستئناف الثالثة
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: fallback
+  dates:
+  - 1435/07/23
+  - 1435/07/24
+  - 1444/03/28
+  - 1442/11/21
+  - 1436/03/10
+  - 1434/09/13
+  - 1434/07/25
+  - 1434/09/15
+  - 2013/07/23
+  - 1441/08/15
+  citations:
+  - article: '16'
+    law: نظام المحاكم التجارية
+  - article: '164'
+    law: اللائحة التنفيذية لنظام المحاكم التجارية
+- id: P4-034
+  sample: 34
+  file: حكم المحكمة التجارية في القضية رقم 4470465778 لعام 1444هـ __drive-1ORcQ8Rq6gwHNGW3bCtXN0iWHyqe6KaI7.pdf
+  case_number: '4470465778'
+  year_ah: '1444'
+  court: المحكمة التجارية
+  city: جدة
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1444/06/17
+  - 1443/10/11
+  - 2022/05/12
+  - 1443/11/7
+  - 2022/06/06
+  - 1444/05/25
+  - 1444/06/16
+  citations:
+  - article: 1/30
+    law: نظام المحاكم التجارية
+  - article: '16'
+    law: نظام المحاكم التجارية
+- id: P4-035
+  sample: 35
+  file: حكم المحكمة التجارية في القضية رقم 4470487912 لعام 1444هـ.pdf
+  case_number: '4470487912'
+  year_ah: '1444'
+  court: الدائرة التجارية الأولى
+  city: null
+  sections:
+    facts: fallback
+    reasons: fallback
+    ruling: fallback
+  dates:
+  - 1444/6/2
+  citations: []
+- id: P4-036
+  sample: 36
+  file: حكم المحكمة التجارية في القضية رقم 4470494455 لعام 1444هـ.pdf
+  case_number: '4470494455'
+  year_ah: '1444'
+  court: الدائرة التجارية الأولى
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1443/12/16
+  - 2022/07/15
+  - 1443/06/7
+  - 2022/01/10
+  citations: []
+- id: P4-037
+  sample: 37
+  file: حكم المحكمة التجارية في القضية رقم 4470652996 لعام 1444هـ __drive-1Vjk4V4YwRhJ5O7L-yM7hNPZclq5iYw8w.pdf
+  case_number: '4470652996'
+  year_ah: '1444'
+  court: الدائرة الرابعة
+  city: null
+  sections:
+    facts: fallback
+    reasons: fallback
+    ruling: fallback
+  dates:
+  - 2019/5/2
+  - 2019/3/5
+  - 1444/7/21
+  - 1440/6/28
+  - 1444/8/6
+  - 1444/8/20
+  - 1444/8/27
+  - 1444/9/11
+  - 1444/10/17
+  citations:
+  - article: '16'
+    law: نظام المحاكم التجارية
+- id: P4-038
+  sample: 38
+  file: حكم المحكمة التجارية في القضية رقم 4470672429 لعام 1444هـ.pdf
+  case_number: '4470672429'
+  year_ah: '1444'
+  court: الدائرة التجارية الحادية عشر
+  city: جدة
+  sections:
+    facts: fallback
+    reasons: fallback
+    ruling: fallback
+  dates:
+  - 1444/06/27
+  - 1441/01/18
+  - 2019/09/17
+  - 1444/07/23
+  citations:
+  - article: '30'
+    law: نظام المحاكم التجارية
+  - article: '31'
+    law: نظام الإثبات
+  - article: '17'
+    law: نظام المحاكم التجارية
+  - article: '16'
+    law: نظام المحاكم التجارية
+- id: P4-039
+  sample: 39
+  file: حكم المحكمة التجارية في القضية رقم 4470732288 لعام 1444هـ __drive-1pmYqnq0Nkw5D851KxNyr0n2t2bl9bdEF.pdf
+  case_number: '4470732288'
+  year_ah: '1444'
+  court: المحكمة التجارية
+  city: الرياض
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1441/07/10
+  - 2020/06/02
+  - 1444/01/25
+  - 1444/08/06
+  - 1444/08/07
+  - 1444/08/14
+  - 1443/05/26
+  - 1441/08/15
+  citations:
+  - article: '21'
+    law: نظام الإثبات
+  - article: '16'
+    law: نظام المحاكم التجارية
+- id: P4-040
+  sample: 40
+  file: حكم المحكمة التجارية في القضية رقم 4470800914 لعام 1444هـ __drive-1c33mw34xphY1hI4rN9eoVGrLlQemgX9Y.pdf
+  case_number: '4470800914'
+  year_ah: '1444'
+  court: المحكمة التجارية
+  city: الدمام
+  sections:
+    facts: fallback
+    reasons: fallback
+    ruling: fallback
+  dates:
+  - 1444/11/04
+  - 1443/04/25
+  - 1443/01/12
+  - 2021/08/20
+  - 1443/03/11
+  - 1443/02/13
+  - 1443/04/26
+  - 1440/11/18
+  citations: []
+- id: P4-041
+  sample: 41
+  file: حكم المحكمة التجارية في القضية رقم 4470804377 لعام 1444هـ.pdf
+  case_number: '4470804377'
+  year_ah: '1444'
+  court: الدائرة التجارية الاولى
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1444/09/04
+  - 1444/10/24
+  - 1444/09/05
+  citations:
+  - article: '30'
+    law: نظام المحاكم التجارية
+  - article: '51'
+    law: اللائحة التنفيذية لنظام المحاكم التجارية
+  - article: '21'
+    law: نظام الإثبات
+  - article: 40/1
+    law: الأدلة الإجرائية لنظام الإثبات
+  - article: 16/1
+    law: نظام المحاكم التجارية
+- id: P4-042
+  sample: 42
+  file: حكم المحكمة التجارية في القضية رقم 4470814067 لعام 1444هـ.pdf
+  case_number: '4470814067'
+  year_ah: '1444'
+  court: المحكمة التجارية
+  city: الرياض
+  sections:
+    facts: fallback
+    reasons: fallback
+    ruling: fallback
+  dates:
+  - 1444/08/28
+  - 1444/08/27
+  citations:
+  - article: '164'
+    law: اللائحة التنفيذية لنظام المحاكم التجارية
+  - article: '29'
+    law: نظام الإثبات
+  - article: '30'
+    law: نظام المحاكم التجارية
+- id: P4-043
+  sample: 43
+  file: حكم المحكمة التجارية في القضية رقم 4470894069 لعام 1444هـ __drive-185ItwUZ2qqHTS4PZvlUOV1RBziOTfus6.pdf
+  case_number: '4470894069'
+  year_ah: '1444'
+  court: المحكمة التجارية
+  city: جدة
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1444/09/19
+  - 2022/12/24
+  - 2022/01/01
+  - 1443/05/26
+  - 1441/08/15
+  - 1444/10/06
+  citations:
+  - article: '29'
+    law: نظام الإثبات
+  - article: '30'
+    law: نظام المحاكم التجارية
+  - article: '16'
+    law: نظام المحاكم التجارية
+- id: P4-044
+  sample: 44
+  file: حكم المحكمة التجارية في القضية رقم 4470902999 لعام 1444هـ.pdf
+  case_number: '4470902999'
+  year_ah: '1444'
+  court: الدائرة التجارية السابعة عشرة
+  city: جدة
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1443/05/28
+  - 2022/01/01
+  citations:
+  - article: '30'
+    law: نظام المحاكم التجارية
+  - article: '164'
+    law: اللائحة التنفيذية لنظام المحاكم التجارية
+  - article: '16'
+    law: نظام المحاكم التجارية
+- id: P4-045
+  sample: 45
+  file: حكم المحكمة التجارية في القضية رقم 4470917744 لعام 1444هـ __drive-123bgpzq05P8Gck4bfVEy8t_fs-m69yAM.pdf
+  case_number: '4470917744'
+  year_ah: '1444'
+  court: الدائرة الثالثة
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: fallback
+  dates:
+  - 1443/04/26
+  - 2021/12/01
+  - 2022/02/08
+  - 1444/10/12
+  citations:
+  - article: '30'
+    law: نظام المحاكم التجارية
+- id: P4-046
+  sample: 46
+  file: حكم المحكمة التجارية في القضية رقم 4470943058 لعام 1444هـ __drive-1yGl9aa4F2XxbDvds5BGbtKy1Hpu10i_8.pdf
+  case_number: '4470943058'
+  year_ah: '1444'
+  court: المحكمة التجارية
+  city: جدة
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1440/04/25
+  - 2019/01/01
+  - 1444/02/18
+  - 2020/7/1
+  - 1441/08/15
+  - 1444/10/18
+  citations:
+  - article: '29'
+    law: نظام الإثبات
+  - article: '30'
+    law: نظام المحاكم التجارية
+  - article: '17'
+    law: نظام الإثبات
+  - article: '18'
+    law: نظام الإثبات
+- id: P4-047
+  sample: 47
+  file: حكم المحكمة التجارية في القضية رقم 4471140446 لعام 1444هـ __drive-1HB-Njr_uSqsSmK0Tq-duNtNks-ByrsPZ.pdf
+  case_number: '4471140446'
+  year_ah: '1444'
+  court: الدائرة التجارية الرابعة عشرة
+  city: جدة
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 1443/02/24
+  - 2024/07/01
+  - 2023/09/01
+  - 2023/08/01
+  - 1444/12/22
+  - 1444/06/07
+  - 1435/01/22
+  citations:
+  - article: '70'
+    law: نظام المرافعات الشرعية
+- id: P4-048
+  sample: 48
+  file: حكم المحكمة التجارية في القضية رقم 449004598 لعام 1444هـ __drive-1G2RfaQf6UwuCX9dTwXO1eNZUWuKYk8_K.pdf
+  case_number: '449004598'
+  year_ah: '1444'
+  court: الدائرة التجارية الخامسة
+  city: الدمام
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: fallback
+  dates:
+  - 1435/05/05
+  - 1435/3/29
+  - 1437/7/13
+  - 1444/06/03
+  - 1444/04/14
+  - 1437/07/13
+  - 2015/01/05
+  - 1443/5/24
+  - 2015/1/5
+  citations:
+  - article: '29'
+    law: نظام الإثبات
+  - article: '16'
+    law: نظام المحاكم التجارية
+- id: P4-049
+  sample: 49
+  file: حكم المحكمة التجارية في القضية رقم 449018353 لعام 1444هـ __drive-1Jq4fO2jSSIeS4VcUdOk5W_2yi0zIkaUM.pdf
+  case_number: '449018353'
+  year_ah: '1444'
+  court: المحكمة التجارية
+  city: جدة
+  sections:
+    facts: fallback
+    reasons: fallback
+    ruling: fallback
+  dates:
+  - 1444/6/25
+  - 1441/8/15
+  - 1442/6/27
+  - 1444/07/17
+  citations:
+  - article: '67'
+    law: نظام المحاكم التجارية
+- id: P4-050
+  sample: 50
+  file: حكم المحكمة التجارية في القضية رقم 449039523 لعام 1444هـ __drive-18Aj0qC_visM9BYfteEFola1dc9Y-30Kh.pdf
+  case_number: '449039523'
+  year_ah: '1444'
+  court: المحكمة التجارية
+  city: null
+  sections:
+    facts: explicit
+    reasons: explicit
+    ruling: explicit
+  dates:
+  - 2019/01/01
+  - 2020/01/01
+  - 1441/05/06
+  - 1442/05/16
+  - 1441/05/6
+  - 2020/12/31
+  - 1444/2/17
+  - 1433/5/24
+  citations: []
