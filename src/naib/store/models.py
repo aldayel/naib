@@ -171,7 +171,15 @@ class Run(Base):
 
 
 class ToolCall(Base):
-    """One executed (or rejected) tool call inside a run."""
+    """One executed (or rejected) tool call inside a run.
+
+    A tool call spends no tokens itself. ``tokens_in`` and ``tokens_out`` are the tokens of
+    the model turn that requested the call. When one turn requests several calls, the turn's
+    tokens are on the first logged call and the others carry 0, so the sum over a run never
+    counts a turn twice. Calls made by fixed code (the baseline searches) carry 0. Turns that
+    log no tool call (``finish``, a plain-text turn) appear only in the run totals
+    (``runs.tokens_in``, ``runs.tokens_out``).
+    """
 
     __tablename__ = "tool_calls"
 
@@ -186,6 +194,18 @@ class ToolCall(Base):
     result_count: Mapped[int] = mapped_column(Integer, default=0)
     error: Mapped[str | None] = mapped_column(String(64), nullable=True)
     latency_ms: Mapped[int] = mapped_column(Integer)
+    tokens_in: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        server_default="0",
+        comment="input tokens of the model turn that requested this call (first call only)",
+    )
+    tokens_out: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        server_default="0",
+        comment="output tokens of the model turn that requested this call (first call only)",
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     run: Mapped[Run] = relationship(back_populates="tool_calls")
@@ -194,7 +214,12 @@ class ToolCall(Base):
 
 
 class Approval(Base):
-    """The decision of the lawyer on one proposed memo section (UC-3)."""
+    """One decision of the lawyer on a proposed memo section (UC-3).
+
+    The table is append-only: every decision is its own row and no row is ever updated. The
+    current decision of a section is its latest row (highest ``id``); earlier rows, with the
+    note of a rejection, are the history.
+    """
 
     __tablename__ = "approvals"
 
@@ -203,11 +228,10 @@ class Approval(Base):
     section_key: Mapped[str] = mapped_column(String(32))
     decision: Mapped[str] = mapped_column(String(16))
     edited_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     run: Mapped[Run] = relationship(back_populates="approvals")
-
-    __table_args__ = (UniqueConstraint("run_id", "section_key", name="uq_approval_section"),)
 
 
 class JudgmentSection(Base):

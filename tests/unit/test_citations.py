@@ -1,6 +1,12 @@
 import pytest
 
-from naib.ingest.citations import Citation, extract_citations
+from naib.ingest.citations import (
+    Citation,
+    _normalize_with_offsets,
+    extract_citation_matches,
+    extract_citations,
+)
+from naib.text.normalize import normalize
 
 
 @pytest.mark.unit
@@ -177,3 +183,98 @@ def test_does_not_borrow_a_law_from_a_previous_article() -> None:
 )
 def test_five_law_name_boundary_examples(text: str, expected: list[Citation]) -> None:
     assert extract_citations(text) == expected
+
+
+# ---- spelling variants: the patterns are built with the shared normalize() -----------------
+
+COMMERCIAL_COURTS = "نظام المحاكم التجارية"
+# "المادة" written with Arabic presentation forms, as the judgment PDFs extract it.
+PRESENTATION_ARTICLE = "ﺍﻟﻤﺎﺩﺓ"
+# Real text of article 30 of نظام المحاكم التجارية (see test_citation_gate.py); it has diacritics.
+ARTICLE_30 = (
+    "المادة الثلاثون\n1- إذا تبلغ المدعى عليه لشخصه أو وكليه، أو حضر أي منهما في أي جلسة أمام "
+    "المحكمة، أو قدم مذكرة بدفاعه، عُدَّت الخصومة حضورية، ولو تخلف بعد ذلك."
+)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        # teh marbuta written as heh, in the article word and in the law name
+        ("وفقا للماده (30) من نظام المحاكم التجاريه.", Citation("30", COMMERCIAL_COURTS)),
+        # shadda and tatweel inside the article word
+        ("استنادا إلى المــادّة (30) من نظام المحاكم التجارية.", Citation("30", COMMERCIAL_COURTS)),
+        # hamza dropped from the law name
+        ("واستنادا لنص المادة (2/29) من نظام الاثبات.", Citation("2/29", "نظام الإثبات")),
+        # Arabic-Indic digits
+        ("وفقا للمادة (٣٠) من نظام المحاكم التجارية.", Citation("30", COMMERCIAL_COURTS)),
+        # ordinal written with heh, article word with heh
+        ("الماده الثامنه والسبعين من نظام المحاكم التجارية.", Citation("78", COMMERCIAL_COURTS)),
+        # dual form, law name written with heh
+        ("المادتين (5) و (6) من نظام الشركات المهنيه.", Citation("5", "نظام الشركات المهنية")),
+        # presentation forms
+        (
+            f"{PRESENTATION_ARTICLE} (30) من نظام المحاكم التجارية.",
+            Citation("30", COMMERCIAL_COURTS),
+        ),
+    ],
+)
+def test_spelling_variants_are_matched(text: str, expected: Citation) -> None:
+    assert expected in extract_citations(text)
+
+
+@pytest.mark.unit
+def test_a_word_that_only_contains_the_article_letters_is_not_an_article() -> None:
+    # After normalization "اعتماده" ends with the letters of "مادة".
+    assert extract_citations("وبعد اعتماده (5) من نظام الشركات.") == []
+
+
+@pytest.mark.unit
+def test_an_attached_particle_before_the_article_word_still_matches() -> None:
+    citations = extract_citations("عملا بالمادة (30) من نظام المحاكم التجارية.")
+
+    assert citations == [Citation("30", COMMERCIAL_COURTS)]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("text", "matched"),
+    [
+        # whitespace runs and a newline before the citation shift normalized positions
+        ("حيث   إن\n\nالدائرة  تستند إلى المادة (30) من نظام المحاكم التجارية.", "المادة (30)"),
+        # removed characters (tatweel, shadda) before and inside the match
+        ("وحيـــث إنّ المــادّة (30) من نظام المحاكم التجارية.", "المــادّة (30)"),
+        # a variant spelling is reported as it was written
+        ("طبقا للماده (٣٠) من نظام المحاكم التجارية.", "للماده (٣٠)"),
+        # a lam-alef ligature (one character, two after NFKC) before the match
+        (f"ﻻ تخالف {PRESENTATION_ARTICLE} (30) من نظام المحاكم التجارية.", None),
+    ],
+)
+def test_matched_text_and_offset_refer_to_the_original_text(text: str, matched: str | None) -> None:
+    (match,) = extract_citation_matches(text)
+
+    assert match.citation == Citation("30", COMMERCIAL_COURTS)
+    assert text[match.char_offset : match.char_offset + len(match.matched_text)] == (
+        match.matched_text
+    )
+    assert match.matched_text == (matched or f"{PRESENTATION_ARTICLE} (30)")
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "text",
+    [
+        ARTICLE_30,
+        "  حيث   إن\n\nالمــادّة (٣٠)\tمن نظام المحاكم التجارية  ",
+        f"ﻻ {PRESENTATION_ARTICLE}   (30)",
+        "ـــ",
+        "",
+    ],
+)
+def test_offset_normalizer_produces_exactly_the_shared_normalization(text: str) -> None:
+    normalized = _normalize_with_offsets(text)
+
+    assert normalized.text == normalize(text)
+    assert len(normalized.starts) == len(normalized.ends) == len(normalized.text)
+    assert list(normalized.starts) == sorted(normalized.starts)

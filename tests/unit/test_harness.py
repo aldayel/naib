@@ -6,6 +6,8 @@ and every rejection path (unknown tool, invalid arguments) run the real registry
 ARTICLE_30 is real text of نظام المحاكم التجارية (see test_citation_gate.py).
 """
 
+import json
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -14,6 +16,7 @@ from sqlalchemy.orm import Session
 from naib.agent import harness as harness_module
 from naib.agent.budget import Budget
 from naib.agent.harness import Harness
+from naib.api.routes.runs import run_view
 from naib.baseline.workflow import run_baseline
 from naib.llm.providers.fake import FakeProvider, Step
 from naib.store.models import Run
@@ -508,3 +511,220 @@ def test_low_token_budget_offers_only_finish_and_keeps_the_answer(audit_session:
     assert [tool["name"] for tool in provider.tools_offered[3]] == ["finish"]
     assert run.result["label"] == "budget_exhausted"
     assert len(run.result["claims"]) == 1
+
+
+# ---- per-tool-call tokens ------------------------------------------------------------------
+
+
+@pytest.mark.unit
+def test_each_tool_call_records_the_tokens_of_the_turn_that_requested_it(
+    audit_session: Session,
+) -> None:
+    script: list[Step] = [
+        {**SEARCH, "usage": {"input_tokens": 70, "output_tokens": 7}},
+        {
+            "tools": [SEARCH, {"tool": "search_judgments", "arguments": {"query": "عقد"}}],
+            "usage": {"input_tokens": 300, "output_tokens": 30},
+        },
+        finish(cited()),
+    ]
+    harness, _, _ = make(audit_session, script)
+
+    run = harness.start("UC-1", {"question": "س"})
+
+    # The two calls of the second turn share its tokens: all on the first, 0 on the second.
+    assert [(c.tokens_in, c.tokens_out) for c in run.tool_calls] == [(70, 7), (300, 30), (0, 0)]
+    # The finish turn logs no tool call, so its tokens are only in the run totals.
+    assert (run.tokens_in, run.tokens_out) == (470, 57)
+    trace = run_view(run)["trace"]
+    assert [(c["tokens_in"], c["tokens_out"]) for c in trace] == [(70, 7), (300, 30), (0, 0)]
+
+
+@pytest.mark.unit
+def test_baseline_searches_carry_no_tokens(audit_session: Session) -> None:
+    harness, _, _ = make(audit_session, [finish(cited())])
+
+    run = run_baseline(harness, "UC-1", {"question": "متى تعد الخصومة حضورية؟"})
+
+    assert [(c.tokens_in, c.tokens_out) for c in run.tool_calls] == [(0, 0), (0, 0)]
+    assert run.tokens_in == 100  # the single answer turn is counted on the run
+
+
+# ---- approval history ----------------------------------------------------------------------
+
+
+@pytest.mark.unit
+def test_a_rejection_and_its_note_survive_a_later_approval(audit_session: Session) -> None:
+    harness, _, _ = make(audit_session, [SEARCH, finish(cited())] * 3)
+    run = harness.start("UC-3", {"brief": {"summary_ar": "ملخص"}, "position": "موكلتي تطالب"})
+
+    run = harness.decide(run, "facts", "rejected", None, "اختصر")
+    run = harness.decide(run, "facts", "approved", None, None)
+
+    rows = [(a.section_key, a.decision, a.note) for a in run.approvals]
+    assert rows == [("facts", "rejected", "اختصر"), ("facts", "approved", None)]
+    assert all(a.created_at is not None for a in run.approvals)
+    (facts,) = run_view(run)["approvals"]
+    assert (facts["section_key"], facts["decision"], facts["edited_text"]) == (
+        "facts",
+        "approved",
+        None,
+    )
+    assert [(h["decision"], h["note"]) for h in facts["history"]] == [
+        ("rejected", "اختصر"),
+        ("approved", None),
+    ]
+    assert all(h["decided_at"] for h in facts["history"])
+
+
+@pytest.mark.unit
+def test_approvals_view_lists_one_current_decision_per_section(audit_session: Session) -> None:
+    harness, _, _ = make(audit_session, [SEARCH, finish(cited())] * 3)
+    run = harness.start("UC-3", {"brief": {"summary_ar": "ملخص"}, "position": "موكلتي تطالب"})
+
+    run = harness.decide(run, "facts", "rejected", None, None)
+    run = harness.decide(run, "facts", "edited", "نص المحامي", None)
+    run = harness.decide(run, "legal_basis", "approved", None, None)
+
+    view = run_view(run)["approvals"]
+    assert [(a["section_key"], a["decision"], a["edited_text"]) for a in view] == [
+        ("facts", "edited", "نص المحامي"),
+        ("legal_basis", "approved", None),
+    ]
+    assert [len(a["history"]) for a in view] == [2, 1]
+
+
+# ---- paused-run timeout --------------------------------------------------------------------
+
+ASK = {"tool": "ask_lawyer", "arguments": {"question": "ما تاريخ تبليغ الحكم؟"}}
+PAUSED_AT = datetime(2026, 11, 16, 9, 0, tzinfo=UTC)
+
+
+def pause(session: Session) -> tuple[Harness, FakeProvider, Run]:
+    harness, provider, _ = make(session, [SEARCH, ASK, finish(cited())])
+    harness.now = lambda: PAUSED_AT
+    run = harness.start("UC-1", {"question": "س"})
+    assert run.status == "paused" and run.state["paused_at"] == PAUSED_AT.isoformat()
+    return harness, provider, run
+
+
+@pytest.mark.unit
+def test_an_answer_after_the_timeout_expires_the_run_without_a_model_call(
+    audit_session: Session,
+) -> None:
+    harness, provider, run = pause(audit_session)
+    harness.now = lambda: PAUSED_AT + timedelta(hours=72)
+
+    resumed = harness.resume(run, "أمس")
+
+    assert resumed.id == run.id and resumed.status == "completed"
+    assert (resumed.result["label"], resumed.result["stop_reason"]) == (
+        "expired",
+        "ask_lawyer_timeout",
+    )
+    assert resumed.result["answer_type"] == "not_found" and resumed.result["claims"] == []
+    assert len(provider.calls) == 2  # the model was not called again
+    assert "pending" not in resumed.state and "أمس" not in str(resumed.state)
+    assert run_view(resumed)["pending_question"] is None
+    with pytest.raises(ValueError):
+        harness.resume(resumed, "أمس")
+
+
+@pytest.mark.unit
+def test_an_answer_just_before_the_timeout_resumes_normally(audit_session: Session) -> None:
+    harness, provider, run = pause(audit_session)
+    harness.now = lambda: PAUSED_AT + timedelta(hours=71, minutes=59)
+
+    resumed = harness.resume(run, "أمس")
+
+    assert resumed.status == "completed" and resumed.result["label"] is None
+    assert len(provider.calls) == 3 and "paused_at" not in resumed.state
+
+
+@pytest.mark.unit
+def test_expire_if_stale_leaves_fresh_and_unpaused_runs_alone(audit_session: Session) -> None:
+    harness, _, run = pause(audit_session)
+
+    assert harness.expire_if_stale(run) is False and run.status == "paused"
+    harness.ask_lawyer_timeout_hours = 1
+    harness.now = lambda: PAUSED_AT + timedelta(hours=1)
+    assert harness.expire_if_stale(run) is True and run.result["label"] == "expired"
+    assert harness.expire_if_stale(run) is False  # already completed
+
+
+@pytest.mark.unit
+def test_a_run_paused_before_the_pause_time_was_recorded_uses_updated_at(
+    audit_session: Session,
+) -> None:
+    harness, _, run = pause(audit_session)
+    run.state = {key: value for key, value in run.state.items() if key != "paused_at"}
+    audit_session.commit()
+
+    harness.now = lambda: datetime.now(UTC) + timedelta(hours=71)
+    assert harness.expire_if_stale(run) is False
+    harness.now = lambda: datetime.now(UTC) + timedelta(hours=73)
+    assert harness.expire_if_stale(run) is True
+
+
+# ---- identifiers in the lawyer's input -----------------------------------------------------
+
+# Obviously synthetic digits: a national-ID-shaped number and a mobile-shaped number.
+FAKE_ID, FAKE_PHONE = "1000000001", "0500000001"
+TYPED = f"هوية المدين {FAKE_ID} وجواله {FAKE_PHONE} فمتى تعد الخصومة حضورية؟"
+
+
+def everything(run: Run, provider: FakeProvider) -> str:
+    """All that was sent to the model and all that was stored for the run."""
+    stored = [run.input, run.state, run.result, [(c.args, c.result) for c in run.tool_calls]]
+    return json.dumps([provider.calls, stored], ensure_ascii=False, default=str)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("use_case", "payload"),
+    [
+        ("UC-1", {"question": TYPED}),
+        ("UC-2", {"facts": TYPED}),
+        ("UC-3", {"brief": {"summary_ar": "ملخص"}, "position": TYPED}),
+    ],
+)
+def test_identifiers_typed_by_the_lawyer_never_reach_the_model_or_the_run(
+    audit_session: Session, use_case: str, payload: dict[str, Any]
+) -> None:
+    harness, provider, _ = make(audit_session, [SEARCH, finish(cited())])
+
+    run = harness.start(use_case, payload)
+
+    text = everything(run, provider)
+    assert FAKE_ID not in text and FAKE_PHONE not in text
+    assert "متى تعد الخصومة حضورية؟" in provider.calls[0][1]["content"]  # the rest is kept
+    assert "[هوية محذوفة]" in provider.calls[0][1]["content"]
+
+
+@pytest.mark.unit
+def test_identifiers_in_the_baseline_question_are_removed(audit_session: Session) -> None:
+    harness, provider, _ = make(audit_session, [finish(cited())])
+
+    run = run_baseline(harness, "UC-1", {"question": TYPED})
+
+    text = everything(run, provider)
+    assert FAKE_ID not in text and FAKE_PHONE not in text
+    assert "[هاتف محذوف]" in run.tool_calls[0].args["query"]
+
+
+@pytest.mark.unit
+def test_identifiers_in_the_lawyers_answer_and_note_are_removed(audit_session: Session) -> None:
+    harness, provider, _ = make(audit_session, [SEARCH, ASK, finish(cited())])
+    paused = harness.start("UC-1", {"question": "س"})
+
+    run = harness.resume(paused, f"بلغ أمس على الجوال {FAKE_PHONE}")
+
+    assert FAKE_PHONE not in everything(run, provider)
+    assert "[هاتف محذوف]" in tool_messages(run)[-2]["content"]
+
+    harness, provider, _ = make(audit_session, [SEARCH, finish(cited())] * 2)
+    memo = harness.start("UC-3", {"brief": {"summary_ar": "ملخص"}, "position": "موقف"})
+    memo = harness.decide(memo, "facts", "rejected", None, f"اذكر الهوية {FAKE_ID}")
+
+    assert FAKE_ID not in everything(memo, provider)
+    assert memo.approvals[0].note == "اذكر الهوية [هوية محذوفة]"

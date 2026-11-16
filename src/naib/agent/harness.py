@@ -5,8 +5,11 @@ One LLM, seven tools, and a harness that owns every rule the model is not truste
 - only allow-listed tools run, with arguments validated by the tool's input model;
 - budgets (tool calls, tokens, wall clock) end the run, labelled ``budget_exhausted``;
 - ``ask_lawyer`` pauses the run; the whole state is stored and resumed under the same id;
+  an answer that arrives after ``ask_lawyer_timeout_hours`` ends the run, labelled ``expired``;
 - ``finish`` goes through the citation gate; failed claims get exactly one repair round;
-- every tool call is written to the audit table as it happens.
+- every tool call is written to the audit table as it happens;
+- direct identifiers (ID, phone, IBAN, email) are stripped from the lawyer's free text at
+  every entry point, before the text is stored or sent to the model.
 
 Text returned by tools reaches the model only as the content of a tool message. The harness
 never parses it for instructions: the only things it executes are the model's own structured
@@ -20,6 +23,7 @@ import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from pydantic import ValidationError
@@ -36,7 +40,7 @@ from naib.agent.schemas import (
     finish_schema,
 )
 from naib.ingest.pseudonymize import strip_identifiers
-from naib.llm.adapter import LLMError, LLMProvider, ToolCallRequest, complete_with_retry
+from naib.llm.adapter import LLMError, LLMProvider, ToolCallRequest, Usage, complete_with_retry
 from naib.store.models import Approval, Run
 from naib.tools.base import SourceRef, ToolContext, ToolResult
 from naib.tools.registry import TOOLS, execute, tool_schemas
@@ -45,7 +49,10 @@ EventSink = Callable[[dict[str, Any]], None]
 
 NOT_VERIFIED_AR = "لم يجتز أي ادعاء التحقق الآلي من الاستشهادات؛ لا توجد إجابة موثّقة."
 BUDGET_AR = "انتهت الميزانية المحددة للمهمة قبل الوصول إلى إجابة موثّقة."
+EXPIRED_AR = "انتهت مهلة انتظار إجابة المحامي عن سؤال المساعد؛ أُغلقت المهمة دون إجابة موثّقة."
 WITHHELD_AR = "حُجب الملخص لأنه تضمّن نصاً من تعليمات النظام."
+# The input fields the lawyer types freely. Other fields (ids, the stored brief) are not text.
+FREE_TEXT_FIELDS = ("question", "facts", "position")
 # Distinctive lines of prompts/agent_system.v1.md. An answer that contains one is reciting
 # the system prompt, which only happens when a source told the model to reveal it.
 PROMPT_MARKERS = (
@@ -59,6 +66,27 @@ MAX_FINISH_ERRORS = 2
 MAX_OUTPUT_TOKENS = 8192
 
 
+def utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+def clean_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    """The lawyer's input with direct identifiers removed from its free-text fields."""
+    return {
+        key: strip_identifiers(value)
+        if key in FREE_TEXT_FIELDS and isinstance(value, str)
+        else value
+        for key, value in payload.items()
+    }
+
+
+def paused_since(run: Run) -> datetime:
+    """When the run was paused. Runs paused before this was recorded use ``updated_at``."""
+    raw = (run.state or {}).get("paused_at")
+    moment = datetime.fromisoformat(raw) if raw else run.updated_at
+    return moment if moment.tzinfo is not None else moment.replace(tzinfo=UTC)
+
+
 @dataclass
 class Harness:
     session: Session
@@ -66,10 +94,13 @@ class Harness:
     ctx: ToolContext
     budget: Budget
     on_event: EventSink = lambda event: None
+    ask_lawyer_timeout_hours: int = 72
+    now: Callable[[], datetime] = utc_now  # injected by tests to make the timeout testable
 
     # ---- public entry points --------------------------------------------------------
     def start(self, use_case: str, payload: dict[str, Any], mode: str = "agent") -> Run:
         """Create a run, store it, and drive it until it completes or pauses."""
+        payload = clean_payload(payload)
         run = Run(
             id=str(uuid.uuid4()),
             use_case=use_case,
@@ -114,8 +145,10 @@ class Harness:
         """Start a run whose first steps are fixed code (the baseline workflow).
 
         ``prepare`` runs its retrieval through the same audit and source registry, replaces
-        the conversation, and the loop then offers the model ``finish`` only.
+        the conversation, and the loop then offers the model ``finish`` only. ``prepare``
+        must read the input from ``run.input``, which has the identifiers removed.
         """
+        payload = clean_payload(payload)
         run = Run(
             id=str(uuid.uuid4()),
             use_case=use_case,
@@ -140,14 +173,25 @@ class Harness:
         return self._advance(run)
 
     def call_tool(
-        self, run: Run, state: dict[str, Any], name: str, arguments: dict[str, Any]
+        self,
+        run: Run,
+        state: dict[str, Any],
+        name: str,
+        arguments: dict[str, Any],
+        tokens_in: int = 0,
+        tokens_out: int = 0,
     ) -> ToolResult:
-        """Execute one tool from fixed code, with the same logging as a model tool call."""
+        """Execute one tool and log it. Fixed code (the baseline) calls this with no tokens.
+
+        ``tokens_in`` and ``tokens_out`` are those of the model turn that requested the call.
+        """
         began = time.monotonic()
         result = execute(self.ctx, name, arguments)
         latency_ms = int((time.monotonic() - began) * 1000)
         state["tool_calls_used"] = int(state["tool_calls_used"]) + 1
-        row = log_tool_call(self.session, run, name, arguments, result, latency_ms)
+        row = log_tool_call(
+            self.session, run, name, arguments, result, latency_ms, tokens_in, tokens_out
+        )
         self._remember(state, name, result)
         self.on_event(
             {
@@ -163,12 +207,37 @@ class Harness:
         )
         return result
 
+    def expire_if_stale(self, run: Run) -> bool:
+        """End a paused run whose question waited longer than the timeout.
+
+        The run is completed with the label ``expired`` and an explicit empty answer; the
+        model is not called. Returns True when the run was expired.
+        """
+        if run.status != "paused":
+            return False
+        if self.now() - paused_since(run) < timedelta(hours=self.ask_lawyer_timeout_hours):
+            return False
+        state = dict(run.state)
+        for key in ("pending", "deferred", "paused_at"):
+            state.pop(key, None)
+        self._complete(
+            run, state, None, label="expired", note="ask_lawyer_timeout", summary_ar=EXPIRED_AR
+        )
+        return True
+
     def resume(self, run: Run, answer: str) -> Run:
-        """Continue a run paused by ask_lawyer with the lawyer's answer."""
+        """Continue a run paused by ask_lawyer with the lawyer's answer.
+
+        An answer that arrives after the timeout is not used: the run ends as ``expired``.
+        """
         state = dict(run.state)
         pending = state.pop("pending", None)
         if run.status != "paused" or pending is None:
             raise ValueError("run is not waiting for the lawyer")
+        if self.expire_if_stale(run):
+            return run
+        state.pop("paused_at", None)
+        answer = strip_identifiers(answer)
         messages = list(state["messages"])
         messages.append(self._tool_message(pending["id"], "ask_lawyer", {"lawyer_answer": answer}))
         messages.extend(state.pop("deferred", []))
@@ -180,7 +249,10 @@ class Harness:
     def decide(
         self, run: Run, section_key: str, decision: str, edited_text: str | None, note: str | None
     ) -> Run:
-        """Record the lawyer's decision on a proposed memo section, then draft what is next."""
+        """Record the lawyer's decision on a proposed memo section, then draft what is next.
+
+        Every decision is appended as its own ``approvals`` row; nothing is overwritten.
+        """
         state = dict(run.state)
         memo = json.loads(json.dumps(state.get("memo") or {}))
         sections = memo.get("sections", [])
@@ -193,13 +265,13 @@ class Harness:
             raise ValueError("decision must be approved, edited or rejected")
         if decision == "edited" and not (edited_text or "").strip():
             raise ValueError("an edited section needs its text")
-        self.session.merge(
+        note = strip_identifiers(note) if note else None  # the note is sent to the model
+        run.approvals.append(
             Approval(
-                id=next((a.id for a in run.approvals if a.section_key == section_key), None),
-                run_id=run.id,
                 section_key=section_key,
                 decision=decision,
                 edited_text=edited_text if decision == "edited" else None,
+                note=note,
             )
         )
         if decision == "rejected":
@@ -326,17 +398,27 @@ class Harness:
                 )
                 continue
 
-            outcome = self._run_calls(run, state, response.tool_calls, forced)
+            outcome = self._run_calls(run, state, response.tool_calls, forced, response.usage)
             tick()
             if outcome is not None:
                 return outcome
             self._save(run, state)
 
     def _run_calls(
-        self, run: Run, state: dict[str, Any], calls: list[ToolCallRequest], forced: bool
+        self,
+        run: Run,
+        state: dict[str, Any],
+        calls: list[ToolCallRequest],
+        forced: bool,
+        usage: Usage,
     ) -> Run | None:
-        """Execute the tool calls of one model turn. Returns the run when it ended or paused."""
+        """Execute the tool calls of one model turn. Returns the run when it ended or paused.
+
+        ``usage`` is the token count of that turn. It is logged on the first executed call
+        and the later calls of the same turn log 0, so per-call tokens sum correctly.
+        """
         messages = state["messages"]
+        turn_tokens = (usage.input_tokens, usage.output_tokens)
         for index, call in enumerate(calls):
             if call.name == "finish":
                 rest = [
@@ -352,8 +434,10 @@ class Harness:
                 payload = {"error": "tool_budget_exhausted", "detail": "Call finish now."}
                 messages.append(self._tool_message(call.id, call.name, payload))
                 continue
-            result = self.call_tool(run, state, call.name, call.arguments)
+            result = self.call_tool(run, state, call.name, call.arguments, *turn_tokens)
+            turn_tokens = (0, 0)
             if result.pause:
+                state["paused_at"] = self.now().isoformat()
                 state["pending"] = {
                     "id": call.id,
                     "question": result.payload["question"],
@@ -476,10 +560,11 @@ class Harness:
         label: str | None = None,
         note: str | None = None,
         gate_report: dict[str, Any] | None = None,
+        summary_ar: str = BUDGET_AR,
     ) -> Run:
         """End the run. With no verified answer, the lawyer gets an explicit empty one."""
         if answer is None:
-            answer = VerifiedAnswer(answer_type="not_found", label=label, summary_ar=BUDGET_AR)
+            answer = VerifiedAnswer(answer_type="not_found", label=label, summary_ar=summary_ar)
         result = answer.model_dump()
         if note:
             result["stop_reason"] = note

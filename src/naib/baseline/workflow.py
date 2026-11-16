@@ -29,9 +29,10 @@ def run_baseline(harness: Harness, use_case: str, payload: dict[str, Any]) -> Ru
     """Run the fixed workflow for UC-1 or UC-2 and return the finished run."""
     if use_case not in ("UC-1", "UC-2"):
         raise ValueError("the baseline covers UC-1 and UC-2 only")
-    question = question_text(use_case, payload)
 
     def prepare(run: Run, state: dict[str, Any]) -> None:
+        # run.input is the payload after the harness removed direct identifiers from it.
+        question = question_text(use_case, run.input)
         query = question[:500]
         laws = harness.call_tool(run, state, "search_law", {"query": query, "k": BASELINE_K})
         judgments = harness.call_tool(

@@ -91,7 +91,13 @@ def build_harness(
     budget = Budget(
         settings.tool_call_budget, settings.token_budget, settings.wall_clock_budget_seconds
     )
-    harness = Harness(session, provider or build_provider(settings), ctx, budget)
+    harness = Harness(
+        session,
+        provider or build_provider(settings),
+        ctx,
+        budget,
+        ask_lawyer_timeout_hours=settings.ask_lawyer_timeout_hours,
+    )
     if on_event is not None:
         harness.on_event = on_event
     return harness
