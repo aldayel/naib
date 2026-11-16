@@ -12,7 +12,7 @@ Built: ingestion, hybrid retrieval, seven tools, the agent harness with the cita
 fixed-workflow baseline, the evaluation runner, the API and the Arabic web page. A first
 evaluation with the real model was run (44 items, one repetition). Not done yet: human grading
 and legal review of the golden set. `CHANGELOG.md` lists what exists and the known limitations.
-Start with `docs/final-report.md`; full tables are in `docs/eval-report.md`, ingestion numbers
+The reviewer guide is `docs/user-guide.md`. Start with `docs/final-report.md`; full tables are in `docs/eval-report.md`, ingestion numbers
 in `docs/ingestion-report.md`, the security review in `docs/security-review.md`.
 
 Three use cases: UC-1 research question, UC-2 case-intake brief, UC-3 memo skeleton approved
