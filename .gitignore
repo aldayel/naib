@@ -32,3 +32,7 @@ ui/test-results/
 ui/playwright-report/
 docs/security/*.json
 .dockerignore.local
+
+# Deployment database dump (rebuilt by deploy/deploy_space.py).
+deploy/naib.dump
+deploy/.stage/
