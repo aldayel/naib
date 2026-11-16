@@ -43,15 +43,15 @@ def copy_table(source: psycopg.Connection, target: psycopg.Connection, table: st
     columns = columns_of(source, table)
     column_list = ", ".join(f'"{name}"' for name in columns)
     with (
-        source.cursor().copy(f"COPY (SELECT {column_list} FROM {table}) TO STDOUT") as out,  # noqa: S608
+        source.cursor().copy(f"COPY (SELECT {column_list} FROM {table}) TO STDOUT") as out,
         target.cursor().copy(f"COPY {table} ({column_list}) FROM STDIN") as into,
     ):
         for block in out:
             into.write(block)
-    count = target.execute(f"SELECT count(*) FROM {table}").fetchone()  # noqa: S608
+    count = target.execute(f"SELECT count(*) FROM {table}").fetchone()
     # Identity columns keep counting from the largest copied id.
     target.execute(
-        f"SELECT setval(pg_get_serial_sequence('{table}', 'id'), "  # noqa: S608
+        f"SELECT setval(pg_get_serial_sequence('{table}', 'id'), "
         f"(SELECT coalesce(max(id), 1) FROM {table}))"
     )
     return int(count[0]) if count else 0
