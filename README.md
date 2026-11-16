@@ -116,6 +116,9 @@ deployment sets `REQUIRE_ACCESS_CODE=true` so the API refuses to start without i
 
 ### Free: Render web service + Neon database (keyword search only)
 
+Live since 2026-11-16 at <https://naib.onrender.com> (access code required; keyword search
+only; the first request after a quiet period takes about a minute).
+
 No free host can hold the full system (about 870 MB of database with embeddings, plus a
 2 GB embedding model), so the free deployment runs without the embedding model
 (`EMBED_DEVICE=none`). Search is then lexical only: on the golden set it finds the expected
