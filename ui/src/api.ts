@@ -1,6 +1,19 @@
 // All HTTP calls to the backend live here. Every URL is same-origin (/api, /config):
 // the bundle holds no backend address, no API key and no secret.
-import type { Config, Decision, Mode, Role, RunEvent, RunView, SourceText, UseCase } from "./types";
+import type {
+  Config,
+  CorpusStats,
+  Decision,
+  LawSummary,
+  LawText,
+  Mode,
+  Role,
+  RunEvent,
+  RunSummary,
+  RunView,
+  SourceText,
+  UseCase,
+} from "./types";
 
 /** Events after which the backend closes the stream. */
 const TERMINAL = new Set(["paused", "completed", "awaiting_approval", "failed"]);
@@ -116,6 +129,23 @@ export function decideSection(
     note: decision === "rejected" && text ? text : undefined,
     wait: false,
   });
+}
+
+/** The most recent runs, newest first (history page). */
+export function listRuns(useCase?: UseCase): Promise<RunSummary[]> {
+  return request<RunSummary[]>(`/api/runs?limit=100${useCase ? `&use_case=${useCase}` : ""}`);
+}
+
+export function getCorpus(): Promise<CorpusStats> {
+  return request<CorpusStats>("/api/corpus");
+}
+
+export function listLaws(): Promise<LawSummary[]> {
+  return request<LawSummary[]>("/api/laws");
+}
+
+export function getLaw(name: string): Promise<LawText> {
+  return request<LawText>(`/api/laws/articles?name=${encodeURIComponent(name)}`);
 }
 
 export function getSource(runId: string, sourceId: string): Promise<SourceText> {

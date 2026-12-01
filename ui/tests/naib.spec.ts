@@ -18,7 +18,7 @@ async function start(page: Page, useCase: string, text: string) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/workspace");
 });
 
 test("(e) the mode toggle is visible in evaluation mode", async ({ page }) => {
@@ -42,7 +42,7 @@ test("(f) the access-code screen: wrong code, student view, logout", async ({ pa
       ? route.fulfill({ json: { role: "student" } })
       : route.fulfill({ status: 401, json: { detail: "wrong code" } }),
   );
-  await page.goto("/");
+  await page.goto("/#/workspace");
 
   const code = page.getByLabel("رمز الدخول");
   await expect(code).toBeVisible();
@@ -135,4 +135,36 @@ test("(d) UC-3 memo: export is disabled until all four sections are approved", a
   const download = page.waitForEvent("download");
   await exportButton.click();
   expect((await download).suggestedFilename()).toMatch(/\.docx$/);
+});
+
+test("(g) the other pages: home, history, library and evaluation", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /بحث قانوني موثَّق/ })).toBeVisible();
+  await expect(page.locator(".stat strong").first()).not.toHaveText("—");
+  await shot(page, "08-home");
+
+  // An example on the home page fills the workspace.
+  await page.getByRole("button", { name: "جرّب هذا المثال" }).first().click();
+  await expect(page.locator("#main-input")).toHaveValue(/المحكمة التجارية/);
+  await page.getByRole("button", { name: "تشغيل" }).click();
+  await expect(page.getByText("اكتملت المهمة")).toBeVisible();
+
+  // The run just made is first in the history and reopens in the workspace.
+  await page.getByRole("link", { name: "سجل المهام" }).click();
+  const first = page.locator(".history a").first();
+  await expect(first).toContainText("المحكمة التجارية");
+  await shot(page, "09-history");
+  await first.click();
+  await expect(page.locator(".run-id")).toBeVisible();
+  await expect(page.locator(".claims li").first()).toBeVisible();
+
+  await page.getByRole("link", { name: "مكتبة الأنظمة" }).click();
+  await page.locator(".law-list button").first().click();
+  await expect(page.locator(".articles li").first()).toBeVisible();
+  await shot(page, "10-library");
+
+  await page.getByRole("link", { name: "نتائج التقييم" }).click();
+  await expect(page.getByRole("heading", { name: "الخلاصة" })).toBeVisible();
+  await expect(page.locator(".items tbody tr")).toHaveCount(44);
+  await shot(page, "11-eval");
 });

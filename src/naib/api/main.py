@@ -14,7 +14,7 @@ from fastapi import Depends, FastAPI, Response, status
 from fastapi.staticfiles import StaticFiles
 
 from naib.api.auth import RoleDep, auth_required, current_role
-from naib.api.routes import runs
+from naib.api.routes import library, runs
 from naib.settings import Settings, get_settings
 from naib.store.db import database_reachable
 
@@ -63,8 +63,9 @@ def session(role: RoleDep) -> dict[str, str]:
     return {"role": role}
 
 
-# Every run endpoint needs a valid access code when one is configured (api/auth.py).
+# Every /api endpoint needs a valid access code when one is configured (api/auth.py).
 app.include_router(runs.router, prefix="/api", dependencies=[Depends(current_role)])
+app.include_router(library.router, prefix="/api", dependencies=[Depends(current_role)])
 
 _UI_DIST = Path(__file__).parents[3] / "ui" / "dist"
 if _UI_DIST.is_dir():

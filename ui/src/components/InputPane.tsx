@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { USE_CASES } from "../labels";
-import type { Config, Mode, Role, RunView, UseCase } from "../types";
+import type { Config, Mode, Preset, Role, RunView, UseCase } from "../types";
 
 const MAX_CHARS = 20000; // same limit as the backend (MAX_INPUT_CHARS)
 
@@ -17,10 +17,11 @@ interface Props {
   busy: boolean;
   brief: RunView | null; // the completed UC-2 run a memo can be built on
   focusInput: number; // changes when the page wants the textarea focused
+  preset: Preset | null; // an example text to put in the box (from the home page)
   onStart: (text: string) => void;
 }
 
-export function InputPane({ config, role, useCase, onUseCase, mode, onMode, busy, brief, focusInput, onStart }: Props) {
+export function InputPane({ config, role, useCase, onUseCase, mode, onMode, busy, brief, focusInput, preset, onStart }: Props) {
   // One text per use case, so a question is never sent by mistake as a memo position.
   const [texts, setTexts] = useState<Record<UseCase, string>>({ "UC-1": "", "UC-2": "", "UC-3": "" });
   const textarea = useRef<HTMLTextAreaElement>(null);
@@ -31,6 +32,10 @@ export function InputPane({ config, role, useCase, onUseCase, mode, onMode, busy
   useEffect(() => {
     if (focusInput > 0) textarea.current?.focus();
   }, [focusInput]);
+
+  useEffect(() => {
+    if (preset) setTexts((old) => ({ ...old, [preset.useCase]: preset.text }));
+  }, [preset]);
 
   function submit(event: FormEvent) {
     event.preventDefault();

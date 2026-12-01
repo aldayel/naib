@@ -159,3 +159,49 @@ export interface OpenCitation {
   runId: string;
   citation: Citation;
 }
+
+/** One row of GET /api/runs (src/naib/api/routes/library.py): no answer, no trace. */
+export interface RunSummary {
+  id: string;
+  use_case: UseCase;
+  mode: Mode;
+  status: RunStatus;
+  title: string;
+  label: string | null;
+  answer_type: string | null;
+  tool_calls: number;
+  latency_ms: number;
+  created_at: string | null;
+}
+
+/** GET /api/corpus: what the tools can search. */
+export interface CorpusStats {
+  laws: number;
+  articles: number;
+  judgments: number;
+  years_ah: [string, string] | null;
+}
+
+/** One row of GET /api/laws. */
+export interface LawSummary {
+  name: string;
+  tier: string;
+  status: string;
+  articles: number;
+  source_url: string | null;
+}
+
+/** GET /api/laws/articles?name=...: a law, article chunk by article chunk. */
+export interface LawText {
+  name: string;
+  tier: string;
+  status: string;
+  source_url: string | null;
+  articles: { chunk_id: string; number: number | null; label: string | null; chapter: string | null; text: string }[];
+}
+
+/** A text the home page hands to the workspace (an example from the golden set). */
+export interface Preset {
+  useCase: UseCase;
+  text: string;
+}

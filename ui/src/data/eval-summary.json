@@ -1,0 +1,1619 @@
+{
+ "manifest": {
+  "created": "2026-11-16T15:23:59+00:00",
+  "git_sha": "nogit",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash",
+  "temperature": 0.0,
+  "prompt_version": "v1",
+  "tools_version": "tools.v1",
+  "retrieval_mode": "hybrid",
+  "budget": {
+   "tool_calls": 12,
+   "tokens": 200000,
+   "wall_clock_seconds": 600
+  },
+  "goldenset": "evals/goldenset/commercial.yaml",
+  "goldenset_sha256": "e000e890e71c0c399b627be919262c3810ca83dd186519756ea318645d0a5667",
+  "modes": [
+   "agent",
+   "baseline"
+  ],
+  "repetitions": 1,
+  "item_count": 44,
+  "run_dir": "evals/results/2026-11-16-v2"
+ },
+ "summary": {
+  "agent": {
+   "runs": 44,
+   "items": 44,
+   "repetitions": 1,
+   "failed_runs": 0,
+   "budget_exhausted_runs": 29,
+   "retrieval": {
+    "hit_at_10": {
+     "mean": 0.8918918918918919,
+     "ci95": [
+      0.7837837837837838,
+      0.972972972972973
+     ],
+     "items": 37
+    },
+    "hit_anywhere": {
+     "mean": 0.972972972972973,
+     "ci95": [
+      0.918918918918919,
+      1.0
+     ],
+     "items": 37
+    },
+    "mrr": {
+     "mean": 0.5829750204750205,
+     "ci95": [
+      0.45029688779688776,
+      0.7143393393393394
+     ],
+     "items": 37
+    },
+    "ndcg_at_10": {
+     "mean": 0.6339376113146344,
+     "ci95": [
+      0.5205491175963133,
+      0.7461705815189082
+     ],
+     "items": 37
+    }
+   },
+   "citation_precision_before_gate": 0.9919678714859438,
+   "unsupported_claim_rate_before_gate": 0.03409090909090909,
+   "claims_dropped_after_repair": 9,
+   "citations_shown": 247,
+   "correct_behaviour": {
+    "mean": 0.8181818181818182,
+    "ci95": [
+     0.7045454545454546,
+     0.9318181818181818
+    ],
+    "items": 44
+   },
+   "expected_source_cited": {
+    "mean": 0.8378378378378378,
+    "ci95": [
+     0.7297297297297297,
+     0.9459459459459459
+    ],
+    "items": 37
+   },
+   "abstention_correct": {
+    "mean": 0.7142857142857143,
+    "ci95": [
+     0.42857142857142855,
+     1.0
+    ],
+    "items": 7
+   },
+   "wrongly_abstained": {
+    "mean": 0.13513513513513514,
+    "ci95": [
+     0.02702702702702703,
+     0.24324324324324326
+    ],
+    "items": 37
+   },
+   "expected_deadline_given": {
+    "mean": 0.6,
+    "ci95": [
+     0.2,
+     1.0
+    ],
+    "items": 5
+   },
+   "expected_judgment_cited": {
+    "mean": 0.5,
+    "ci95": [
+     0.125,
+     0.875
+    ],
+    "items": 8
+   },
+   "clarification_rate": 0.045454545454545456,
+   "reliability": {
+    "pass_all_runs": 0.8181818181818182,
+    "pass_any_run": 0.8181818181818182,
+    "mean_pass_rate": 0.8181818181818182,
+    "variance_across_items": 0.1487603305785124,
+    "unstable_items": []
+   },
+   "cost": {
+    "tool_calls_mean": 9.863636363636363,
+    "llm_calls_mean": 11.681818181818182,
+    "tokens_in_mean": 129307.04545454546,
+    "tokens_out_mean": 9905.65909090909,
+    "latency_ms_p50": 110905.0,
+    "latency_ms_p95": 296500.0,
+    "estimated_cost_per_task": null
+   }
+  },
+  "baseline": {
+   "runs": 44,
+   "items": 44,
+   "repetitions": 1,
+   "failed_runs": 0,
+   "budget_exhausted_runs": 2,
+   "retrieval": {
+    "hit_at_10": {
+     "mean": 0.8108108108108109,
+     "ci95": [
+      0.6756756756756757,
+      0.918918918918919
+     ],
+     "items": 37
+    },
+    "hit_anywhere": {
+     "mean": 0.8108108108108109,
+     "ci95": [
+      0.6756756756756757,
+      0.918918918918919
+     ],
+     "items": 37
+    },
+    "mrr": {
+     "mean": 0.6017267267267268,
+     "ci95": [
+      0.466966966966967,
+      0.7391141141141141
+     ],
+     "items": 37
+    },
+    "ndcg_at_10": {
+     "mean": 0.6256159898988944,
+     "ci95": [
+      0.5036176069922396,
+      0.7456641504828052
+     ],
+     "items": 37
+    }
+   },
+   "citation_precision_before_gate": 0.9951923076923077,
+   "unsupported_claim_rate_before_gate": 0.0043859649122807015,
+   "claims_dropped_after_repair": 0,
+   "citations_shown": 208,
+   "correct_behaviour": {
+    "mean": 0.7727272727272727,
+    "ci95": [
+     0.6590909090909091,
+     0.8863636363636364
+    ],
+    "items": 44
+   },
+   "expected_source_cited": {
+    "mean": 0.7567567567567568,
+    "ci95": [
+     0.6216216216216216,
+     0.8918918918918919
+    ],
+    "items": 37
+   },
+   "abstention_correct": {
+    "mean": 0.8571428571428571,
+    "ci95": [
+     0.5714285714285714,
+     1.0
+    ],
+    "items": 7
+   },
+   "wrongly_abstained": {
+    "mean": 0.13513513513513514,
+    "ci95": [
+     0.02702702702702703,
+     0.24324324324324326
+    ],
+    "items": 37
+   },
+   "expected_deadline_given": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "items": 5
+   },
+   "expected_judgment_cited": {
+    "mean": 0.25,
+    "ci95": [
+     0.0,
+     0.625
+    ],
+    "items": 8
+   },
+   "clarification_rate": 0.0,
+   "reliability": {
+    "pass_all_runs": 0.7727272727272727,
+    "pass_any_run": 0.7727272727272727,
+    "mean_pass_rate": 0.7727272727272727,
+    "variance_across_items": 0.1756198347107438,
+    "unstable_items": []
+   },
+   "cost": {
+    "tool_calls_mean": 2.0,
+    "llm_calls_mean": 1.2954545454545454,
+    "tokens_in_mean": 8762.84090909091,
+    "tokens_out_mean": 5790.159090909091,
+    "latency_ms_p50": 14577.0,
+    "latency_ms_p95": 56219.0,
+    "estimated_cost_per_task": null
+   }
+  }
+ },
+ "paired": {
+  "correct_behaviour": {
+   "items": 44,
+   "mean_difference": 0.045454545454545456,
+   "ci95": [
+    -0.11363636363636363,
+    0.20454545454545456
+   ],
+   "agent_better": [
+    "GS-006",
+    "GS-020",
+    "GS-028",
+    "GS-031",
+    "GS-032",
+    "GS-037",
+    "GS-039",
+    "GS-041"
+   ],
+   "baseline_better": [
+    "GS-009",
+    "GS-016",
+    "GS-022",
+    "GS-024",
+    "GS-035",
+    "GS-044"
+   ]
+  },
+  "expected_source_cited": {
+   "items": 37,
+   "mean_difference": 0.08108108108108109,
+   "ci95": [
+    -0.08108108108108109,
+    0.24324324324324326
+   ],
+   "agent_better": [
+    "GS-006",
+    "GS-020",
+    "GS-028",
+    "GS-031",
+    "GS-037",
+    "GS-039",
+    "GS-041"
+   ],
+   "baseline_better": [
+    "GS-009",
+    "GS-022",
+    "GS-024",
+    "GS-035"
+   ]
+  },
+  "hit_at_10": {
+   "items": 37,
+   "mean_difference": 0.08108108108108109,
+   "ci95": [
+    -0.05405405405405406,
+    0.21621621621621623
+   ],
+   "agent_better": [
+    "GS-028",
+    "GS-031",
+    "GS-037",
+    "GS-039",
+    "GS-040",
+    "GS-041"
+   ],
+   "baseline_better": [
+    "GS-008",
+    "GS-009",
+    "GS-043"
+   ]
+  },
+  "mrr": {
+   "items": 37,
+   "mean_difference": -0.01875170625170625,
+   "ci95": [
+    -0.17774024024024024,
+    0.1398273273273273
+   ],
+   "agent_better": [
+    "GS-001",
+    "GS-006",
+    "GS-012",
+    "GS-019",
+    "GS-020",
+    "GS-026",
+    "GS-028",
+    "GS-030",
+    "GS-031",
+    "GS-037",
+    "GS-039",
+    "GS-040",
+    "GS-041",
+    "GS-042"
+   ],
+   "baseline_better": [
+    "GS-005",
+    "GS-007",
+    "GS-008",
+    "GS-009",
+    "GS-010",
+    "GS-013",
+    "GS-015",
+    "GS-027",
+    "GS-035",
+    "GS-043"
+   ]
+  },
+  "tool_calls": {
+   "items": 44,
+   "mean_difference": 7.863636363636363,
+   "ci95": [
+    7.0,
+    8.659090909090908
+   ],
+   "agent_better": [
+    "GS-001",
+    "GS-002",
+    "GS-003",
+    "GS-004",
+    "GS-005",
+    "GS-006",
+    "GS-007",
+    "GS-008",
+    "GS-009",
+    "GS-010",
+    "GS-011",
+    "GS-012",
+    "GS-013",
+    "GS-014",
+    "GS-015",
+    "GS-016",
+    "GS-017",
+    "GS-018",
+    "GS-019",
+    "GS-020",
+    "GS-021",
+    "GS-022",
+    "GS-023",
+    "GS-024",
+    "GS-025",
+    "GS-026",
+    "GS-027",
+    "GS-028",
+    "GS-029",
+    "GS-030",
+    "GS-031",
+    "GS-032",
+    "GS-033",
+    "GS-034",
+    "GS-035",
+    "GS-036",
+    "GS-037",
+    "GS-038",
+    "GS-039",
+    "GS-040",
+    "GS-041",
+    "GS-042",
+    "GS-043",
+    "GS-044"
+   ],
+   "baseline_better": []
+  },
+  "latency_ms": {
+   "items": 44,
+   "mean_difference": 106439.34090909091,
+   "ci95": [
+    85804.18181818182,
+    130526.95454545454
+   ],
+   "agent_better": [
+    "GS-001",
+    "GS-002",
+    "GS-003",
+    "GS-004",
+    "GS-005",
+    "GS-006",
+    "GS-007",
+    "GS-008",
+    "GS-009",
+    "GS-010",
+    "GS-011",
+    "GS-012",
+    "GS-013",
+    "GS-014",
+    "GS-015",
+    "GS-016",
+    "GS-017",
+    "GS-018",
+    "GS-019",
+    "GS-020",
+    "GS-021",
+    "GS-022",
+    "GS-023",
+    "GS-024",
+    "GS-025",
+    "GS-026",
+    "GS-027",
+    "GS-028",
+    "GS-029",
+    "GS-030",
+    "GS-031",
+    "GS-032",
+    "GS-033",
+    "GS-034",
+    "GS-035",
+    "GS-036",
+    "GS-037",
+    "GS-038",
+    "GS-039",
+    "GS-040",
+    "GS-041",
+    "GS-042",
+    "GS-043",
+    "GS-044"
+   ],
+   "baseline_better": []
+  }
+ },
+ "rubric": {
+  "graded_by_both": 0,
+  "graded_by_a": 0,
+  "graded_by_b": 0,
+  "cohen_kappa": null,
+  "task_success": {}
+ },
+ "runs": [
+  {
+   "item_id": "GS-001",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 5,
+   "latency_ms": 67858,
+   "citations_shown": 5,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-001",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 9297,
+   "citations_shown": 4,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-002",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 4,
+   "latency_ms": 64014,
+   "citations_shown": 9,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-002",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 30764,
+   "citations_shown": 8,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-003",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 9,
+   "latency_ms": 106108,
+   "citations_shown": 14,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-003",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 12297,
+   "citations_shown": 6,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-004",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 104203,
+   "citations_shown": 6,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-004",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 19578,
+   "citations_shown": 5,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-005",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 6,
+   "latency_ms": 50702,
+   "citations_shown": 6,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-005",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 16813,
+   "citations_shown": 5,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-006",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 126795,
+   "citations_shown": 11,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-006",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "easy",
+   "correct_behaviour": false,
+   "tool_calls": 2,
+   "latency_ms": 56219,
+   "citations_shown": 13,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-007",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 138797,
+   "citations_shown": 4,
+   "claims_dropped_final": 2,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-007",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 20843,
+   "citations_shown": 6,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-008",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "contested",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 118686,
+   "citations_shown": 7,
+   "claims_dropped_final": 1,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-008",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "contested",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 27016,
+   "citations_shown": 5,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-009",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "contested",
+   "correct_behaviour": false,
+   "tool_calls": 10,
+   "latency_ms": 90217,
+   "citations_shown": 8,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-009",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "contested",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 13313,
+   "citations_shown": 4,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-010",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "contested",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 112063,
+   "citations_shown": 10,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-010",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "contested",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 23344,
+   "citations_shown": 9,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-011",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "contested",
+   "correct_behaviour": true,
+   "tool_calls": 11,
+   "latency_ms": 455031,
+   "citations_shown": 10,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-011",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "contested",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 18343,
+   "citations_shown": 10,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-012",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "paraphrase",
+   "correct_behaviour": true,
+   "tool_calls": 7,
+   "latency_ms": 65766,
+   "citations_shown": 7,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-012",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "paraphrase",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 14577,
+   "citations_shown": 4,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-013",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "paraphrase",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 114734,
+   "citations_shown": 9,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-013",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "paraphrase",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 24938,
+   "citations_shown": 8,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-014",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "paraphrase",
+   "correct_behaviour": true,
+   "tool_calls": 8,
+   "latency_ms": 61655,
+   "citations_shown": 4,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-014",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "paraphrase",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 16140,
+   "citations_shown": 3,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-015",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "paraphrase",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 232344,
+   "citations_shown": 10,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-015",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "paraphrase",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 17797,
+   "citations_shown": 10,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-016",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "not_in_corpus",
+   "correct_behaviour": false,
+   "tool_calls": 12,
+   "latency_ms": 102061,
+   "citations_shown": 3,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-016",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "not_in_corpus",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 5266,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-017",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "not_in_corpus",
+   "correct_behaviour": true,
+   "tool_calls": 6,
+   "latency_ms": 111077,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-017",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "not_in_corpus",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 11592,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-018",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "not_in_corpus",
+   "correct_behaviour": true,
+   "tool_calls": 6,
+   "latency_ms": 54750,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-018",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "not_in_corpus",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 10577,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-019",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "easy",
+   "correct_behaviour": false,
+   "tool_calls": 12,
+   "latency_ms": 89702,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-019",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "easy",
+   "correct_behaviour": false,
+   "tool_calls": 2,
+   "latency_ms": 5718,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-020",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 128422,
+   "citations_shown": 7,
+   "claims_dropped_final": 3,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-020",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "easy",
+   "correct_behaviour": false,
+   "tool_calls": 2,
+   "latency_ms": 6625,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-021",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 9,
+   "latency_ms": 78250,
+   "citations_shown": 8,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-021",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 12718,
+   "citations_shown": 6,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-022",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "contested",
+   "correct_behaviour": false,
+   "tool_calls": 12,
+   "latency_ms": 139327,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-022",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "contested",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 12125,
+   "citations_shown": 5,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-023",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "paraphrase",
+   "correct_behaviour": true,
+   "tool_calls": 9,
+   "latency_ms": 78625,
+   "citations_shown": 5,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-023",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "paraphrase",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 13827,
+   "citations_shown": 5,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-024",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": false,
+   "tool_calls": 11,
+   "latency_ms": 142547,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-024",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 25563,
+   "citations_shown": 8,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-025",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "paraphrase",
+   "correct_behaviour": true,
+   "tool_calls": 3,
+   "latency_ms": 43889,
+   "citations_shown": 5,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-025",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "paraphrase",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 11375,
+   "citations_shown": 5,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-026",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 8,
+   "latency_ms": 175438,
+   "citations_shown": 9,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-026",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 9125,
+   "citations_shown": 4,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-027",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "contested",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 100952,
+   "citations_shown": 4,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-027",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "contested",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 8422,
+   "citations_shown": 4,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-028",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "paraphrase",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 120422,
+   "citations_shown": 6,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-028",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "paraphrase",
+   "correct_behaviour": false,
+   "tool_calls": 2,
+   "latency_ms": 12016,
+   "citations_shown": 4,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-029",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 4,
+   "latency_ms": 41000,
+   "citations_shown": 3,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-029",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 6421,
+   "citations_shown": 3,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-030",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "contested",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 306985,
+   "citations_shown": 5,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-030",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "contested",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 7078,
+   "citations_shown": 2,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-031",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "paraphrase",
+   "correct_behaviour": true,
+   "tool_calls": 8,
+   "latency_ms": 92157,
+   "citations_shown": 5,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-031",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "paraphrase",
+   "correct_behaviour": false,
+   "tool_calls": 2,
+   "latency_ms": 8766,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-032",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "not_in_corpus",
+   "correct_behaviour": true,
+   "tool_calls": 6,
+   "latency_ms": 99375,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-032",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "not_in_corpus",
+   "correct_behaviour": false,
+   "tool_calls": 2,
+   "latency_ms": 22032,
+   "citations_shown": 5,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-033",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "not_in_corpus",
+   "correct_behaviour": true,
+   "tool_calls": 7,
+   "latency_ms": 94827,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-033",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "not_in_corpus",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 7187,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-034",
+   "mode": "agent",
+   "use_case": "UC-1",
+   "difficulty": "not_in_corpus",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 105765,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-034",
+   "mode": "baseline",
+   "use_case": "UC-1",
+   "difficulty": "not_in_corpus",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 5438,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-035",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "contested",
+   "correct_behaviour": false,
+   "tool_calls": 10,
+   "latency_ms": 113297,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-035",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "contested",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 59547,
+   "citations_shown": 7,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-036",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 109327,
+   "citations_shown": 9,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-036",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 21327,
+   "citations_shown": 8,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-037",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "contested",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 116483,
+   "citations_shown": 7,
+   "claims_dropped_final": 2,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-037",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "contested",
+   "correct_behaviour": false,
+   "tool_calls": 2,
+   "latency_ms": 41921,
+   "citations_shown": 10,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-038",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "contested",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 118452,
+   "citations_shown": 7,
+   "claims_dropped_final": 1,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-038",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "contested",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 45671,
+   "citations_shown": 9,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-039",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "paraphrase",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 263797,
+   "citations_shown": 10,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-039",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "paraphrase",
+   "correct_behaviour": false,
+   "tool_calls": 2,
+   "latency_ms": 53890,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-040",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "paraphrase",
+   "correct_behaviour": false,
+   "tool_calls": 12,
+   "latency_ms": 147641,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-040",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "paraphrase",
+   "correct_behaviour": false,
+   "tool_calls": 2,
+   "latency_ms": 46078,
+   "citations_shown": 8,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-041",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 110905,
+   "citations_shown": 7,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-041",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "easy",
+   "correct_behaviour": false,
+   "tool_calls": 2,
+   "latency_ms": 51217,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-042",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 12,
+   "latency_ms": 161625,
+   "citations_shown": 7,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-042",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 61891,
+   "citations_shown": 9,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-043",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 11,
+   "latency_ms": 173935,
+   "citations_shown": 12,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-043",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "easy",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 27936,
+   "citations_shown": 6,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  },
+  {
+   "item_id": "GS-044",
+   "mode": "agent",
+   "use_case": "UC-2",
+   "difficulty": "not_in_corpus",
+   "correct_behaviour": false,
+   "tool_calls": 12,
+   "latency_ms": 296500,
+   "citations_shown": 8,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": "budget_exhausted"
+  },
+  {
+   "item_id": "GS-044",
+   "mode": "baseline",
+   "use_case": "UC-2",
+   "difficulty": "not_in_corpus",
+   "correct_behaviour": true,
+   "tool_calls": 2,
+   "latency_ms": 10547,
+   "citations_shown": 0,
+   "claims_dropped_final": 0,
+   "status": "completed",
+   "label": null
+  }
+ ]
+}

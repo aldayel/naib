@@ -15,12 +15,10 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
-      - key: LAWYER_ACCESS_CODE
-        sync: false
-      - key: STUDENT_ACCESS_CODE
-        sync: false
-      - key: REQUIRE_ACCESS_CODE # the API refuses to start without a lawyer code
-        value: "true"
+      # Demo deployment: open, no access codes, every visitor is a lawyer. To lock it again,
+      # add LAWYER_ACCESS_CODE and STUDENT_ACCESS_CODE (sync: false) and set this to "true".
+      - key: REQUIRE_ACCESS_CODE
+        value: "false"
       - key: EMBED_DEVICE
         value: none
       - key: LLM_PROVIDER

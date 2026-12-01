@@ -50,7 +50,7 @@ Select **سؤال بحثي**, paste, press **تشغيل**:
 | Disclaimer | "مُعدّ بمساعدة الذكاء الاصطناعي — يتطلب مراجعة المحامي" under the answer | It is a field of every answer, not a UI decoration |
 | Footer of the trace | Tool calls used out of the budget of 12, total time | The budget is enforced by the harness |
 
-### 1.3 Not in the corpus (GS-032)
+### 1.3 A source that is missing from the corpus (GS-032)
 
 Paste and run:
 
@@ -58,11 +58,19 @@ Paste and run:
 ما الدعاوى التي أوجبت اللائحة التنفيذية لنظام المحاكم التجارية رفعها من محامٍ؟
 ```
 
-Expected: the banner **لم يُعثر في المصادر** and a summary of what was searched. The executive
-regulation of the Commercial Courts Law is not in the corpus (ADR-010), so "not found" is the
-correct answer. If the model answers instead, show the gate report: a claim about the
-regulation can only survive if it quotes a retrieved source verbatim, and the regulation is not
-there to quote.
+The executive regulation of the Commercial Courts Law is not in the corpus (ADR-010). But some
+commercial-court judgments quote it, for example "وهي من الدعاوى التي يجب أن يكون رفعها من محام
+وفقا للمادة (الحادية والخمسين) من اللائحة التنفيذية لنظام المحاكم التجارية". So the run can end
+in one of two ways, and both are correct:
+
+| Outcome | What appears | What to say |
+|---|---|---|
+| Answer through judgments (more likely: seen in the live check of 2026-12-01) | Claims whose chips are **judgments**, not the regulation. The gate report often shows a removed claim under **ادعاءات حُذفت لعدم ثبوت سندها** with `quote_not_found_in_source` | The regulation itself is not in the corpus, so the agent found the rule where judgments quote it. Click a judgment chip to show the quoted sentence. Then point at the removed claim: it went beyond what any retrieved text says, so the gate removed it. This is the gate working, not a failure |
+| Not found | The banner **لم يُعثر في المصادر** and a summary of what was searched | Without a source to quote, the system says so rather than guessing |
+
+Either way, make the same point: a claim about the regulation survives only if a source
+retrieved in this run contains its quote verbatim. Do not say the answer is legally complete;
+the judgments quote parts of the regulation, not the whole of it.
 
 ### 1.4 Optional: the baseline on the same question
 
