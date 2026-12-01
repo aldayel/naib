@@ -4,6 +4,9 @@ import type {
   Config,
   CorpusStats,
   Decision,
+  JudgmentDetail,
+  JudgmentFacets,
+  JudgmentPage,
   LawSummary,
   LawText,
   Mode,
@@ -13,6 +16,7 @@ import type {
   RunView,
   SourceText,
   UseCase,
+  UsageStats,
 } from "./types";
 
 /** Events after which the backend closes the stream. */
@@ -146,6 +150,25 @@ export function listLaws(): Promise<LawSummary[]> {
 
 export function getLaw(name: string): Promise<LawText> {
   return request<LawText>(`/api/laws/articles?name=${encodeURIComponent(name)}`);
+}
+
+/** Judgments matching a word search and filters; empty values are left out of the URL. */
+export function searchJudgments(filters: Record<string, string>, offset: number): Promise<JudgmentPage> {
+  const params = new URLSearchParams({ limit: "20", offset: String(offset) });
+  for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);
+  return request<JudgmentPage>(`/api/judgments?${params.toString()}`);
+}
+
+export function getJudgmentFacets(): Promise<JudgmentFacets> {
+  return request<JudgmentFacets>("/api/judgments/facets");
+}
+
+export function getJudgment(id: number): Promise<JudgmentDetail> {
+  return request<JudgmentDetail>(`/api/judgments/${id}`);
+}
+
+export function getStats(): Promise<UsageStats> {
+  return request<UsageStats>("/api/stats");
 }
 
 export function getSource(runId: string, sourceId: string): Promise<SourceText> {

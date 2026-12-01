@@ -104,6 +104,12 @@ export interface ToolCall {
   result_count: number | null;
   error: string | null;
   latency_ms: number | null;
+  // Stored calls (GET /api/runs/{id}) also carry these; live events do not.
+  result?: unknown;
+  result_sha256?: string;
+  result_size?: number;
+  tokens_in?: number;
+  tokens_out?: number;
 }
 
 export interface PendingQuestion {
@@ -114,6 +120,8 @@ export interface PendingQuestion {
 export interface RunMeta {
   provider: string | null;
   model: string | null;
+  temperature?: number | null;
+  prompt_version?: string | null;
   llm_calls: number | null;
   tokens_in: number | null;
   tokens_out: number | null;
@@ -133,6 +141,16 @@ export interface RunView {
   error: string | null;
   trace: ToolCall[];
   meta: RunMeta;
+  input?: Record<string, unknown>;
+  approvals?: ApprovalEntry[];
+}
+
+/** The lawyer's decisions on one memo section, latest first in "decision" (agent/audit.py). */
+export interface ApprovalEntry {
+  section_key: string;
+  decision: string;
+  edited_text: string | null;
+  history: { decision: string; note: string | null; edited_text: string | null; decided_at: string | null }[];
 }
 
 /** One Server-Sent Event of a run. Only the fields the UI reads are listed. */
@@ -204,4 +222,53 @@ export interface LawText {
 export interface Preset {
   useCase: UseCase;
   text: string;
+}
+
+/** One row of GET /api/judgments. */
+export interface JudgmentSummary {
+  id: number;
+  case_number: string;
+  year_ah: string;
+  court: string | null;
+  city: string | null;
+  circuit: string | null;
+  instance: string;
+  outcome: string;
+  snippet: string;
+}
+
+export interface JudgmentPage {
+  total: number;
+  items: JudgmentSummary[];
+}
+
+/** GET /api/judgments/{id}: the pseudonymized text by section, and the laws it cites. */
+export interface JudgmentDetail extends JudgmentSummary {
+  sections: { section: string; text: string }[];
+  citations: [string, number | null][];
+}
+
+export interface Facet {
+  value: string;
+  count: number;
+}
+
+export interface JudgmentFacets {
+  years: Facet[];
+  outcomes: Facet[];
+  courts: Facet[];
+}
+
+/** GET /api/stats (src/naib/api/routes/judgments.py). */
+export interface UsageStats {
+  runs: number;
+  by_use_case: Record<string, number>;
+  by_mode: Record<string, number>;
+  by_status: Record<string, number>;
+  by_label: Record<string, number>;
+  tools: { tool: string; calls: number; avg_latency_ms: number; errors: number }[];
+  gate: Record<string, number>;
+  latency: Record<string, { median_ms: number; runs: number }>;
+  tokens: { in: number; out: number; llm_calls: number };
+  per_day: [string, number][];
 }

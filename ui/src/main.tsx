@@ -5,6 +5,7 @@ import "@fontsource/ibm-plex-sans-arabic/latin-400.css";
 import "@fontsource/ibm-plex-sans-arabic/latin-600.css";
 import "./styles.css";
 import "./pages.css";
+import "./pages-more.css";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

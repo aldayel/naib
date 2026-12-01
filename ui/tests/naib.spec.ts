@@ -42,7 +42,7 @@ test("(f) the access-code screen: wrong code, student view, logout", async ({ pa
       ? route.fulfill({ json: { role: "student" } })
       : route.fulfill({ status: 401, json: { detail: "wrong code" } }),
   );
-  await page.goto("/#/workspace");
+  await page.reload(); // same URL as beforeEach: only a reload makes the page ask /config again
 
   const code = page.getByLabel("رمز الدخول");
   await expect(code).toBeVisible();
@@ -150,21 +150,52 @@ test("(g) the other pages: home, history, library and evaluation", async ({ page
   await expect(page.getByText("اكتملت المهمة")).toBeVisible();
 
   // The run just made is first in the history and reopens in the workspace.
-  await page.getByRole("link", { name: "سجل المهام" }).click();
-  const first = page.locator(".history a").first();
+  await page.getByRole("link", { name: "السجل", exact: true }).click();
+  const first = page.locator(".history li > a:first-child").first();
   await expect(first).toContainText("المحكمة التجارية");
   await shot(page, "09-history");
   await first.click();
   await expect(page.locator(".run-id")).toBeVisible();
   await expect(page.locator(".claims li").first()).toBeVisible();
 
-  await page.getByRole("link", { name: "مكتبة الأنظمة" }).click();
+  await page.getByRole("link", { name: "الأنظمة", exact: true }).click();
   await page.locator(".law-list button").first().click();
   await expect(page.locator(".articles li").first()).toBeVisible();
   await shot(page, "10-library");
 
-  await page.getByRole("link", { name: "نتائج التقييم" }).click();
+  await page.getByRole("navigation", { name: "الصفحات" }).getByRole("link", { name: "التقييم" }).click();
   await expect(page.getByRole("heading", { name: "الخلاصة" })).toBeVisible();
   await expect(page.locator(".items tbody tr")).toHaveCount(44);
   await shot(page, "11-eval");
+});
+
+test("(h) audit, judgments, dashboard and about", async ({ page }) => {
+  await page.goto("/#/workspace");
+  await start(page, "سؤال بحثي", QUESTION);
+  await expect(page.getByText("اكتملت المهمة")).toBeVisible();
+
+  // The audit of the run just made: one timeline step per tool call, full result on demand.
+  await page.getByRole("link", { name: "سجل التدقيق" }).click();
+  await expect(page.locator(".timeline > li")).toHaveCount(2);
+  await page.locator(".step-head").first().click();
+  await expect(page.locator(".step-detail pre").first()).toContainText("query");
+  await expect(page.getByRole("heading", { name: "بوابة الاستشهادات" })).toBeVisible();
+  await shot(page, "12-audit");
+
+  await page.getByRole("link", { name: "الأحكام", exact: true }).click();
+  const results = page.locator(".judgment-results li button");
+  if ((await results.count()) > 0) {
+    await results.first().click();
+    await expect(page.locator(".judgment-section").first()).toBeVisible();
+  }
+  await shot(page, "13-judgments");
+
+  await page.getByRole("link", { name: "الإحصاءات" }).click();
+  await expect(page.locator(".stat strong").first()).not.toHaveText("0");
+  await expect(page.locator(".hbar").first()).toBeVisible();
+  await shot(page, "14-dashboard");
+
+  await page.getByRole("link", { name: "عن المشروع" }).click();
+  await expect(page.locator(".adr")).toHaveCount(10);
+  await shot(page, "15-about");
 });

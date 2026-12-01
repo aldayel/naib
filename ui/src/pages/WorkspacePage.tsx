@@ -9,6 +9,7 @@ import { AnswerPane } from "../components/AnswerPane";
 import { InputPane } from "../components/InputPane";
 import { SourceModal } from "../components/SourceModal";
 import { TracePane } from "../components/TracePane";
+import { href } from "../router";
 import { describeError, type UiError } from "../run";
 import type {
   Config,
@@ -147,9 +148,16 @@ export function WorkspacePage({ config, role, hidden, runId, preset }: Props) {
           </p>
         </div>
         {run && (
-          <p className="run-id">
-            المهمة <bdi>{run.id.slice(0, 8)}</bdi>
-          </p>
+          <div className="run-actions">
+            <p className="run-id">
+              المهمة <bdi>{run.id.slice(0, 8)}</bdi>
+            </p>
+            {!busy && (
+              <a className="button small" href={href("audit", { run: run.id })}>
+                سجل التدقيق
+              </a>
+            )}
+          </div>
         )}
       </div>
       {error && (

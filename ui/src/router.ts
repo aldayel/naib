@@ -3,15 +3,22 @@
 // serving one index.html, and the browser's back button works between pages.
 import { useEffect, useState } from "react";
 
-export type Page = "home" | "workspace" | "history" | "library" | "eval";
+export type Page = "home" | "workspace" | "history" | "library" | "judgments" | "dashboard" | "eval" | "about" | "audit";
 
+/** The pages in the navigation bar, in order. */
 export const PAGES: { page: Page; label: string }[] = [
   { page: "home", label: "الرئيسية" },
   { page: "workspace", label: "مساحة العمل" },
-  { page: "history", label: "سجل المهام" },
-  { page: "library", label: "مكتبة الأنظمة" },
-  { page: "eval", label: "نتائج التقييم" },
+  { page: "history", label: "السجل" },
+  { page: "library", label: "الأنظمة" },
+  { page: "judgments", label: "الأحكام" },
+  { page: "dashboard", label: "الإحصاءات" },
+  { page: "eval", label: "التقييم" },
+  { page: "about", label: "عن المشروع" },
 ];
+
+/** Pages reached from a link, not from the bar (the audit of one run). */
+const HIDDEN: Page[] = ["audit"];
 
 export interface Route {
   page: Page;
@@ -20,7 +27,7 @@ export interface Route {
 
 function parse(hash: string): Route {
   const [path, query = ""] = hash.replace(/^#\/?/, "").split("?");
-  const page = PAGES.find((item) => item.page === path)?.page ?? "home";
+  const page = [...PAGES.map((item) => item.page), ...HIDDEN].find((item) => item === path) ?? "home";
   return { page, params: new URLSearchParams(query) };
 }
 

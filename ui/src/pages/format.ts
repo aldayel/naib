@@ -6,7 +6,16 @@ export function percent(value: number | null | undefined, digits = 1): string {
 }
 
 export function seconds(ms: number | null | undefined): string {
-  return ms === null || ms === undefined ? "—" : `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)} ث`;
+  if (ms === null || ms === undefined) return "—";
+  if (ms < 1000) return `${Math.round(ms)} م.ث`; // milliseconds: a fast tool is not "0.0 s"
+  return `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)} ث`;
+}
+
+/** A large count in short form: 13,329,000 -> 13.3M, 8,763 -> 8.8K. */
+export function compact(value: number): string {
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
+  if (value >= 10_000) return `${(value / 1000).toFixed(1)}K`;
+  return value.toLocaleString("en-US");
 }
 
 export function number(value: number | null | undefined, digits = 1): string {

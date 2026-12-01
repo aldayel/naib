@@ -5,9 +5,13 @@ import { useEffect, useState } from "react";
 import { getConfig, signIn, signOut, storedCode } from "./api";
 import { AccessScreen } from "./components/AccessScreen";
 import { label, ROLES } from "./labels";
+import { AboutPage } from "./pages/AboutPage";
+import { AuditPage } from "./pages/AuditPage";
+import { DashboardPage } from "./pages/DashboardPage";
 import { EvalPage } from "./pages/EvalPage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { HomePage } from "./pages/HomePage";
+import { JudgmentsPage } from "./pages/JudgmentsPage";
 import { LibraryPage } from "./pages/LibraryPage";
 import { WorkspacePage } from "./pages/WorkspacePage";
 import { go, href, PAGES, useRoute } from "./router";
@@ -93,7 +97,11 @@ export function App() {
           />
           {route.page === "history" && <HistoryPage />}
           {route.page === "library" && <LibraryPage />}
+          {route.page === "judgments" && <JudgmentsPage />}
+          {route.page === "dashboard" && <DashboardPage />}
           {route.page === "eval" && <EvalPage />}
+          {route.page === "about" && <AboutPage />}
+          {route.page === "audit" && <AuditPage />}
         </>
       )}
       <footer className="foot">

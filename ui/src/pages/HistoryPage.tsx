@@ -114,6 +114,9 @@ export function HistoryPage() {
                     </div>
                   </dl>
                 </a>
+                <a className="audit-link" href={href("audit", { run: run.id })} aria-label="سجل التدقيق لهذه المهمة">
+                  التدقيق
+                </a>
               </li>
             );
           })}
